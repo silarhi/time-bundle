@@ -31,7 +31,7 @@
             "job": {
                 "php": "@lowest",
                 "dependencies": "latest",
-                "command": "composer remove --dev --no-interaction easycorp/easyadmin-bundle symfony/framework-bundle symfony/twig-bundle doctrine/doctrine-bundle symfony/config symfony/dependency-injection symfony/http-kernel && ! composer show symfony/http-kernel 2>/dev/null && vendor/bin/phpunit --testsuite unit --exclude-group easyadmin --no-coverage"
+                "command": "composer remove --dev --no-interaction easycorp/easyadmin-bundle symfony/framework-bundle symfony/twig-bundle doctrine/doctrine-bundle symfony/config symfony/dependency-injection symfony/http-kernel && ! composer show symfony/http-kernel 2>/dev/null && vendor/bin/phpunit --testsuite unit --exclude-group bundle --exclude-group easyadmin --no-coverage"
             }
         },
         {

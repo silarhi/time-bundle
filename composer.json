@@ -73,7 +73,7 @@
         "easycorp/easyadmin-bundle": "The date fields of EasyAdmin in the zone of their kind, without a timezone on each field",
         "symfony/form": "A date-time field shown in the user zone, AppDayType for an instant typed as a day",
         "symfony/framework-bundle": "Register Silarhi\\TimeBundle\\TimeBundle to wire the services, Twig filters and form types (optional: TimeZones, AppCalendar and DateFormatter work without a container)",
-        "symfony/security-core": "DefaultTimeZoneProvider reads the zone of the logged-in user (UserTimeZoneAwareInterface)",
+        "symfony/security-core": "UserTimeZoneResolver reads the zone of the logged-in user (UserTimeZoneAwareInterface)",
         "symfony/serializer": "serializer_utc: dates written in RFC 3339, in UTC",
         "twig/twig": "app_format_*, user_format_*, calendar_format_date, iso_datetime and app_today()"
     },
@@ -92,12 +92,17 @@
             "ergebnis/composer-normalize": true,
             "phpstan/extension-installer": true
         },
+        "audit": {
+            "block-insecure": false
+        },
         "preferred-install": {
             "*": "dist"
         },
         "sort-packages": true
     },
     "scripts": {
-        "test": "phpunit"
+        "bump:tools": "@composer bump ergebnis/composer-normalize friendsofphp/php-cs-fixer phpstan/* phpunit/phpunit rector/rector",
+        "test": "phpunit",
+        "test:coverage": "phpunit"
     }
 }
