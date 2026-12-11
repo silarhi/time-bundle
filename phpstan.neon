@@ -4,3 +4,10 @@ parameters:
         - src
         - tests
     tmpDir: var/tools/phpstan
+    ignoreErrors:
+        # Symfony 6.4 and 7.x type getExtensionConfig() as arrays, 8.x as mixed: the check is needed there only
+        -
+            identifier: function.alreadyNarrowedType
+            message: '#^Call to function is_array\(\) with array<string, mixed> will always evaluate to true\.$#'
+            path: src/TimeBundle.php
+            reportUnmatched: false

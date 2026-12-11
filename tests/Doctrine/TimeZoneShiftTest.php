@@ -15,8 +15,8 @@ namespace Silarhi\TimeBundle\Tests\Doctrine;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQL80Platform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
-use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Exception;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Doctrine\Migration\TimeZoneShift;
@@ -44,7 +44,7 @@ final class TimeZoneShiftTest extends TestCase
     {
         $this->expectException(TimeZoneShiftException::class);
 
-        TimeZoneShift::sql(new SQLitePlatform(), 'event', ['created_at'], 'Europe/Paris', 'UTC');
+        TimeZoneShift::sql(new OraclePlatform(), 'event', ['created_at'], 'Europe/Paris', 'UTC');
     }
 
     public function testAZoneMustExist(): void
