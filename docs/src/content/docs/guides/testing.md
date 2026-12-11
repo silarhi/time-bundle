@@ -78,6 +78,31 @@ final class InvoiceControllerTest extends WebTestCase
 bundle wraps your resolver in a `MockUserTimeZoneResolver`, which answers for every user once mocked; a kernel booted
 again starts without it.
 
+## Build the services by hand
+
+A unit test that builds a service itself, with a `MockClock`, takes the services of the bundle from
+`TimeServicesTrait` instead of wiring `TimeZones` and a resolver:
+
+```php
+use Silarhi\TimeBundle\PHPUnit\TimeServicesTrait;
+use Symfony\Component\Clock\MockClock;
+
+final class OfferPublisherTest extends TestCase
+{
+    use TimeServicesTrait;
+
+    public function testAnOfferEndsAtTheEndOfItsDay(): void
+    {
+        $publisher = new OfferPublisher(self::createAppCalendar('Europe/Paris', new MockClock('2026-12-11 23:30 UTC')));
+        // ...
+    }
+}
+```
+
+`createTimeZones()`, `createAppCalendar()` and `createDateFormatter()` take the app zone, as the configuration does;
+`createDateFormatter()` also its locale, the formats of the configuration and the zone every user reads in. In a
+`KernelTestCase`, take them from the container instead: they follow the configuration.
+
 ## Assert dates
 
 ```php
