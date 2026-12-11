@@ -59,7 +59,7 @@ tests:
 - name: Twig dates
   run: |
       if git grep -nE '\|(date|format_date|format_datetime|format_time)\b' -- templates; then
-          echo "A date filter above: use app_format_*, user_format_*, calendar_format_date or iso_datetime"
+          echo "A date filter above: use app_format_*, user_format_*, calendar_format_date, iso_date or iso_datetime"
           exit 1
       fi
 ```

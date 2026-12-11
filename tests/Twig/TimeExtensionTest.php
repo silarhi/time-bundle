@@ -35,6 +35,18 @@ final class TimeExtensionTest extends TestCase
         );
     }
 
+    public function testADayForAMachineAndTwoDaysCompared(): void
+    {
+        self::assertSame('2026-12-11', $this->render('{{ d|iso_date }}', ['d' => new DateTimeImmutable('2026-12-11')]));
+        self::assertSame('', $this->render('{{ d|iso_date }}', ['d' => null]));
+        // ISO days sort as strings: "before", "the same day" in a template
+        self::assertSame('before|same', $this->render('{{ a|iso_date < b|iso_date ? "before" }}|{{ b|iso_date == c|iso_date ? "same" }}', [
+            'a' => new DateTimeImmutable('2026-12-10'),
+            'b' => new DateTimeImmutable('2026-12-11'),
+            'c' => '2026-12-11',
+        ]));
+    }
+
     public function testAStringAYamlTimestampOrNothing(): void
     {
         self::assertSame('15/11/2026', $this->render('{{ d|calendar_format_date }}', ['d' => '2026-11-15']));

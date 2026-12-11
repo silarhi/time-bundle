@@ -35,8 +35,8 @@
 
 - **Four kinds of dates**: system (UTC), app (the zone of your rules), user (the zone of the person reading) and
   calendar (a day without time, never converted)
-- **Twig filters by kind**: `app_format_date`, `user_format_datetime`, `calendar_format_date`, `iso_datetime`, with no
-  zone and, in the usual case, no pattern in a template
+- **Twig filters by kind**: `app_format_date`, `user_format_datetime`, `calendar_format_date`, `iso_date`,
+  `iso_datetime`, with no zone and, in the usual case, no pattern in a template
 - **The day of the app**: `AppCalendar::today()`, `dayOf()`, `startOfDay()` and `endOfDay()`, right between midnight
   and 2 am and on the days the clocks change
 - **Forms**: every `DateTimeType` in the user zone, `AppDayType` for an instant typed as a day

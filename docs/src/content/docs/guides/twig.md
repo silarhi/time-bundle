@@ -13,6 +13,7 @@ sidebar:
 {{ document.createdAt|user_format_datetime }}    {# when it happened #}
 {{ limit.retryAfter|user_format_time }}          {# 10:45 #}
 {{ person.birthDate|calendar_format_date }}      {# a day without time #}
+{{ offer.endDate|iso_date }}                     {# 2026-12-11: a day, for a machine #}
 {{ news.publishedAt|iso_datetime }}              {# 2026-12-11T09:30:00Z #}
 ```
 
@@ -41,8 +42,20 @@ The names are `date`, `date_time`, `time` and `long`, plus those of
 <time datetime="{{ article.publishedAt|iso_datetime }}">{{ article.publishedAt|user_format_date('long') }}</time>
 ```
 
-A calendar value in a `datetime` attribute is a day, not an instant:
-`{{ offer.endDate|calendar_format_date('y-MM-dd') }}`.
+A calendar value in a `datetime` attribute is a day, not an instant: `iso_date` writes it as it is, never converted.
+
+```twig
+<time datetime="{{ offer.endDate|iso_date }}">{{ offer.endDate|calendar_format_date('long') }}</time>
+```
+
+ISO days sort as strings, so two days compare in a template without their time getting in the way:
+
+```twig
+{% if session.endDate|iso_date < app_today()|iso_date %}Terminé{% endif %}
+{% if session.startDate|iso_date == session.endDate|iso_date %}Le {{ session.startDate|calendar_format_date }}{% endif %}
+```
+
+An instant's day is the day of a zone: `app_format_date('y-MM-dd')`.
 
 ## What a filter takes
 

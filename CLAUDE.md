@@ -22,7 +22,7 @@ src/
 │                    #   UserTimeZoneResolverInterface and UserTimeZoneResolver (the security token)
 ├── DependencyInjection/ # CheckUserTimeZoneResolverPass: refuses a user_timezone_resolver that is not one
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay()
-├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDateTime(); format names or ICU patterns
+├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names or ICU patterns
 ├── Twig/            # TimeExtension
 ├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers),
 │                    #   UserTimeZoneSensitiveTrait + MockUserTimeZoneResolver (wrapped in by
