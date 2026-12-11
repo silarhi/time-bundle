@@ -81,6 +81,7 @@ final class TestKernel extends Kernel
             $container->loadFromExtension('twig', ['strict_variables' => true]);
             $container->loadFromExtension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
             $container->loadFromExtension('silarhi_time', $this->timeConfig);
+            $container->register(NewYorkTimeZoneProvider::class);
             // read by TimeBundleTest, unused otherwise: the compiler would remove them
             $container->setAlias('test.form_factory', 'form.factory')->setPublic(true);
             $container->setAlias('test.serializer', 'serializer')->setPublic(true);

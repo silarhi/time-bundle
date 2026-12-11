@@ -18,9 +18,11 @@
             "email": "guillaume@silarhi.fr"
         }
     ],
+    "homepage": "https://time-bundle.silarhi.dev",
     "support": {
         "issues": "https://github.com/silarhi/time-bundle/issues",
-        "source": "https://github.com/silarhi/time-bundle"
+        "source": "https://github.com/silarhi/time-bundle",
+        "docs": "https://time-bundle.silarhi.dev"
     },
     "require": {
         "php": ">=8.2",

@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Silarhi\TimeBundle\Tests\Doctrine;
 
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQL80Platform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -47,10 +49,44 @@ final class TimeZoneShiftTest extends TestCase
         TimeZoneShift::sql(new OraclePlatform(), 'event', ['created_at'], 'Europe/Paris', 'UTC');
     }
 
+    public function testAMySqlServerWithoutItsZoneTablesIsRefused(): void
+    {
+        $this->expectException(TimeZoneShiftException::class);
+        $this->expectExceptionMessage('the time zone tables of the server are not loaded');
+
+        TimeZoneShift::assertSupported($this->connection(new MySQL80Platform(), null), 'Europe/Paris');
+    }
+
+    public function testAMySqlServerWithItsZoneTablesConverts(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        TimeZoneShift::assertSupported($this->connection(new MariaDBPlatform(), '2026-01-01 01:00:00'), 'Europe/Paris');
+    }
+
+    public function testPostgreSqlKnowsEveryZone(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+        $connection->expects(self::never())->method('fetchOne');
+
+        TimeZoneShift::assertSupported($connection, 'Europe/Paris');
+    }
+
     public function testAZoneMustExist(): void
     {
         $this->expectException(Exception::class);
 
         TimeZoneShift::sql(new PostgreSQLPlatform(), 'event', ['created_at'], 'Europe/Pariss', 'UTC');
+    }
+
+    /** $converted: what CONVERT_TZ gives, NULL without the zone tables */
+    private function connection(AbstractPlatform $platform, ?string $converted): Connection
+    {
+        $connection = self::createStub(Connection::class);
+        $connection->method('getDatabasePlatform')->willReturn($platform);
+        $connection->method('fetchOne')->willReturn($converted);
+
+        return $connection;
     }
 }

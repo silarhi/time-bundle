@@ -28,8 +28,8 @@ final class TimeExtensionTest extends TestCase
     public function testTheFiltersByKind(): void
     {
         self::assertSame(
-            '12/12/2026|12/12/2026 00:30|00:30|12/12/2026|2026-12-11T23:30:00Z',
-            $this->render('{{ d|app_format_date }}|{{ d|user_format_datetime }}|{{ d|app_format_time }}|{{ d|user_format_date }}|{{ d|iso_datetime }}', ['d' => new DateTimeImmutable('2026-12-11 23:30:00 UTC')]),
+            '12/12/2026|12/12/2026 00:30|00:30|12/12/2026|12/12/2026 00:30|00:30|2026-12-11T23:30:00Z',
+            $this->render('{{ d|app_format_date }}|{{ d|app_format_datetime }}|{{ d|app_format_time }}|{{ d|user_format_date }}|{{ d|user_format_datetime }}|{{ d|user_format_time }}|{{ d|iso_datetime }}', ['d' => new DateTimeImmutable('2026-12-11 23:30:00 UTC')]),
         );
     }
 
