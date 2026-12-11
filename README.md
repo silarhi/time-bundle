@@ -1,100 +1,98 @@
-# Time Bundle
+<p align="center">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/license/silarhi/time-bundle?style=for-the-badge&color=6f42c1&labelColor=1a1a2e">
+        <img src="https://img.shields.io/github/license/silarhi/time-bundle?style=for-the-badge&color=6f42c1" alt="License">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/php-%3E%3D8.2-777bb4?style=for-the-badge&labelColor=1a1a2e">
+        <img src="https://img.shields.io/badge/php-%3E%3D8.2-777bb4?style=for-the-badge" alt="PHP Version">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/github/actions/workflow/status/silarhi/time-bundle/continuous-integration.yml?style=for-the-badge&label=CI&color=20c997&labelColor=1a1a2e">
+        <img src="https://img.shields.io/github/actions/workflow/status/silarhi/time-bundle/continuous-integration.yml?style=for-the-badge&label=CI&color=20c997" alt="CI Status">
+    </picture>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsilarhi%2Ftime-bundle%2Fbadges%2Fcoverage.json&style=for-the-badge&labelColor=1a1a2e">
+        <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsilarhi%2Ftime-bundle%2Fbadges%2Fcoverage.json&style=for-the-badge" alt="Coverage">
+    </picture>
+</p>
 
-Time zones for Symfony apps, without a zone written in a template, a controller or a manager again. Every date is one
-of four kinds:
+<h1 align="center">Time Bundle</h1>
 
-| Kind     | Zone                          | For                                                                         |
-| -------- | ----------------------------- | --------------------------------------------------------------------------- |
-| System   | UTC                           | storage, logs, what a machine reads (API, webhooks, headers)                |
-| App      | `app_timezone` (one per app)  | the rules: a day, a period, a deadline, a cron                              |
-| User     | the app zone, or a provider's | what a person reads                                                         |
-| Calendar | none                          | a day without time: a birth date, a validity, a `date` column. Never converted |
+<p align="center">
+    <strong>Time zones for Symfony, without a zone written in a template, a controller or a manager again.</strong><br>
+    UTC for storage and machines, one app zone for the rules, a user zone for display, and calendar dates never
+    converted: Twig filters, form types, the day of the app and a migration to UTC storage.
+</p>
 
-## Install
+<p align="center">
+    📖 <a href="https://time-bundle.silarhi.dev"><strong>Documentation</strong></a>
+</p>
+
+---
+
+## Features
+
+- **Four kinds of dates**: system (UTC), app (the zone of your rules), user (the zone of the person reading) and
+  calendar (a day without time, never converted)
+- **Twig filters by kind**: `app_format_date`, `user_format_datetime`, `calendar_format_date`, `iso_datetime`, with no
+  zone and, in the usual case, no pattern in a template
+- **The day of the app**: `AppCalendar::today()`, `dayOf()`, `startOfDay()` and `endOfDay()`, right between midnight
+  and 2 am and on the days the clocks change
+- **Forms**: every `DateTimeType` in the user zone, `AppDayType` for an instant typed as a day
+- **A user zone when you need one**: a `UserTimeZoneProviderInterface` service, the app zone until then
+- **UTC storage, when you move**: opt-in UTC types, PHP zone and serializer, and `TimeZoneShift` for the migration of
+  the stored dates (PostgreSQL, MySQL, MariaDB)
+- **Light**: `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed
+
+## Requirements
+
+- PHP 8.2+ with `ext-intl`
+- Symfony 6.4, 7.x or 8.x: the bundle class is optional, see
+  [without the bundle](https://time-bundle.silarhi.dev/getting-started/installation/#without-the-bundle)
+- Optional: Twig 3, `symfony/form`, `symfony/serializer`, DoctrineBundle (DBAL 4.5+ for the UTC types)
+
+## Installation
 
 ```bash
 composer require silarhi/time-bundle
 ```
 
-PHP 8.2+, Symfony 6.4, 7 or 8. `TimeZones`, `AppCalendar` and `DateFormatter` need nothing but `ext-intl` and
-`psr/clock`; the bundle wires them with Twig, Form, Serializer and DoctrineBundle when they are installed.
-
 ```yaml
 # config/packages/silarhi_time.yaml
 silarhi_time:
     app_timezone: Europe/Paris
-    # locale: '%kernel.default_locale%'
-    # formats: { seconds: 'dd/MM/y HH:mm:ss' }   # added to date, date_time, time and long
-    # user_timezone_provider: App\Time\UserTimeZoneProvider
 ```
 
-## In PHP
-
-- `TimeZones`: `system()`, `app()`, `forUser()`. The only place that names a zone.
-- `AppCalendar`: `today()` (the calendar value of the current day of the app), `dayOf($instant)`,
-  `startOfDay($day)` and `endOfDay($day)` (the instants that day of the app starts and ends at, 23 or 25 hours apart on
-  the days the clocks change).
-- `DateFormatter`: `appDate()`, `appDateTime()`, `appTime()`, `userDate()`, `userDateTime()`, `userTime()`,
-  `calendarDate()` and `isoDateTime()` (RFC 3339 in UTC). A format is a name of the configuration (`date`, `date_time`,
-  `time`, `long`: "1er novembre 2026" in French) or an ICU pattern.
-- `UserTimeZoneProviderInterface`: the zone of the person reading (a preference, the organization's); null falls back on
-  the app zone.
-
-"Now" comes from the clock (`ClockInterface`, `Clock::get()` where nothing is injected).
-
-## In Twig
+## Quick start
 
 ```twig
-{{ invoice.dueAt|app_format_date }}            {# a date a rule of the app set #}
+{{ invoice.dueAt|app_format_date }}            {# a day a rule of the app set #}
 {{ document.createdAt|user_format_datetime }}  {# when something happened #}
 {{ person.birthDate|calendar_format_date }}    {# a day without time #}
-{{ news.publishedAt|iso_datetime }}            {# JSON-LD, <time datetime> #}
-© {{ app_today()|calendar_format_date('y') }}
-```
-
-A filter takes a `DateTimeInterface`, a string PHP reads (`2026-12-11`, an ATOM date of a JSON column) or an int (a
-Unix timestamp, as YAML gives a day); null gives an empty string.
-
-## In forms
-
-- Every `DateTimeType` shows and reads its value in the user zone (`view_timezone`); `model_timezone` stays PHP's zone.
-- `AppDayType`: an instant typed as a day. "01/01/2027" is the instant that day starts in the app zone, shown back as
-  the same day.
-- `DateType` and `BirthdayType` are left alone: a calendar value is never converted.
-
-## UTC storage, the day you move
-
-Off by default: an app that stores wall times of its zone turns them on in one release, with the migration of its
-data.
-
-```yaml
-silarhi_time:
-    system_timezone: true     # PHP's zone is UTC when the kernel boots, whatever the php.ini
-    doctrine_utc_types: true  # datetime and datetime_immutable are DBAL's UTC types
-    serializer_utc: true      # the serializer writes RFC 3339 in UTC
+{{ news.publishedAt|iso_datetime }}            {# 2026-12-11T09:30:00Z #}
 ```
 
 ```php
-use Silarhi\TimeBundle\Doctrine\Migration\TimeZoneShift;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 
-public function preUp(Schema $schema): void
-{
-    TimeZoneShift::assertSupported($this->connection, 'Europe/Paris');
-}
-
-public function up(Schema $schema): void
-{
-    $this->addSql(TimeZoneShift::sql($this->platform, 'user', ['created_at', 'updated_at'], 'Europe/Paris', 'UTC'));
-}
+$valid = $offer->getEndDate() >= $this->calendar->today(); // the current day of the app
 ```
 
-`doctrine_utc_types` needs DBAL 4.5+, which has the UTC types. `TimeZoneShift` (DBAL 3.6+) writes PostgreSQL's `AT TIME ZONE` or MySQL's and MariaDB's `CONVERT_TZ`. MySQL and MariaDB only know a
-zone name once their zone tables are loaded (`mysql_tzinfo_to_sql`): without them every date would become NULL, which
-`assertSupported()` refuses. Leave out the columns already in UTC (dates parsed from a `…Z` string, the audit tables of
-DH Auditor, `messenger_messages`) and the `date` columns.
+## Documentation
 
-The old containers write wall times until they stop: run that release in a maintenance window.
+Everything else is on **[time-bundle.silarhi.dev](https://time-bundle.silarhi.dev)**:
+
+- [Installation](https://time-bundle.silarhi.dev/getting-started/installation/) and [the kinds of dates](https://time-bundle.silarhi.dev/getting-started/kinds-of-dates/)
+- [Twig](https://time-bundle.silarhi.dev/guides/twig/), [PHP](https://time-bundle.silarhi.dev/guides/php/) and [forms](https://time-bundle.silarhi.dev/guides/forms/) (EasyAdmin included)
+- [A user time zone](https://time-bundle.silarhi.dev/guides/user-time-zone/)
+- [Moving to UTC storage](https://time-bundle.silarhi.dev/guides/utc-storage/), [keeping it consistent](https://time-bundle.silarhi.dev/guides/consistency/)
+- Reference: [configuration](https://time-bundle.silarhi.dev/reference/configuration/), [Twig](https://time-bundle.silarhi.dev/reference/twig/), [services](https://time-bundle.silarhi.dev/reference/services/)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE).

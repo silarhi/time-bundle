@@ -1,0 +1,52 @@
+---
+title: Configuration
+description: Every option of the silarhi_time configuration, with its default.
+sidebar:
+    order: 1
+---
+
+```yaml
+# config/packages/silarhi_time.yaml
+silarhi_time:
+    # The zone of the rules of the app: its days, periods, deadlines and crons. Required
+    app_timezone: Europe/Paris
+
+    # The locale the dates are written in
+    locale: '%kernel.default_locale%'
+
+    # ICU patterns by name, added to or replacing date, date_time, time and long
+    formats:
+        seconds: 'dd/MM/y HH:mm:ss'
+
+    # The id of a UserTimeZoneProviderInterface service: without it, a person reads in the app zone
+    user_timezone_provider: null
+
+    # PHP's zone is UTC when the kernel boots, whatever the php.ini
+    system_timezone: false
+
+    # datetime and datetime_immutable are DBAL's UTC types (DBAL 4.5+)
+    doctrine_utc_types: false
+
+    # The serializer writes the dates in RFC 3339, in UTC
+    serializer_utc: false
+```
+
+## formats
+
+The default formats, `DateFormatter::DEFAULT_PATTERNS`:
+
+| Name        | Pattern         | Example            |
+| ----------- | --------------- | ------------------ |
+| `date`      | `dd/MM/y`       | `11/12/2026`       |
+| `date_time` | `dd/MM/y HH:mm` | `11/12/2026 10:30` |
+| `time`      | `HH:mm`         | `10:30`            |
+| `long`      | `d MMMM y`      | `11 décembre 2026` |
+
+A name of `formats` replaces the default of the same name, or adds one.
+
+## The switches
+
+`system_timezone`, `doctrine_utc_types` and `serializer_utc` change how dates are stored and written: turn them on
+together, with the migration of the stored dates ([Moving to UTC storage](/guides/utc-storage/)).
+`doctrine_utc_types` throws a `LogicException` on a DBAL without the UTC types (before 4.5). With Symfony 8.2+, the
+serializer default goes to the `serializer` configuration, before it to `framework.serializer`.

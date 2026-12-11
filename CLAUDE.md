@@ -26,8 +26,15 @@ src/
 ├── Doctrine/        # Migration/TimeZoneShift (PostgreSQL, MySQL, MariaDB)
 ├── Exception/
 └── TimeBundle.php   # configuration, services, the opt-in prepends (doctrine, serializer), PHP's zone at boot
+docs/                # the documentation site (Starlight, @silarhi/docs-kit), deployed to GitHub Pages
 tests/               # mirrors src/, Functional/ boots Fixtures/TestKernel (framework, twig, doctrine)
 ```
+
+## Documentation
+
+The README is a landing page: the pitch, features, requirements, installation, a quick start and links. Everything
+else is the site, [time-bundle.silarhi.dev](https://time-bundle.silarhi.dev), built from `docs/` (Starlight,
+`@silarhi/docs-kit`): document a change there, never by growing the README.
 
 ## Rules
 
