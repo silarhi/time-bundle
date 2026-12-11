@@ -48,7 +48,7 @@ final class ClocklessDateRule implements Rule
         }
 
         $class = $scope->resolveName($node->class);
-        if (!in_array(strtolower($class), ['datetime', 'datetimeimmutable'], true) || !RelativeDate::readsTheClock($node->getArgs())) {
+        if (!in_array(strtolower($class), ['datetime', 'datetimeimmutable'], true) || !RelativeDate::readsTheClock($node->getArgs(), $scope)) {
             return [];
         }
 

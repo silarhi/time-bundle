@@ -16,7 +16,9 @@ namespace Silarhi\TimeBundle\PHPStan;
 use function date_parse;
 
 use PhpParser\Node\Arg;
-use PhpParser\Node\Scalar\String_;
+use PHPStan\Analyser\Scope;
+
+use function str_starts_with;
 
 /**
  * Whether a date string a call is given depends on "now": "today", "-90 days", "10:00", "next monday" have no year,
@@ -29,19 +31,40 @@ final class RelativeDate
     /**
      * @param array<Arg|\PhpParser\Node\VariadicPlaceholder> $args
      */
-    public static function readsTheClock(array $args): bool
+    public static function readsTheClock(array $args, Scope $scope): bool
     {
         $first = $args[0] ?? null;
         if (null === $first) {
             return true;
         }
 
-        if (!$first instanceof Arg || !$first->value instanceof String_) {
+        if (!$first instanceof Arg) {
             return false;
         }
 
-        $date = date_parse($first->value->value);
+        // A literal, a constant or a concatenation of them: what PHPStan knows of the value
+        foreach ($scope->getType($first->value)->getConstantStrings() as $string) {
+            if (self::isRelative($string->getValue())) {
+                return true;
+            }
+        }
 
-        return 0 === $date['error_count'] && false === $date['year'];
+        return false;
+    }
+
+    /** A date relative to now: "today", "-90 days", "10:00", "next monday"; not "2026-12-11" nor "@1765445400" */
+    public static function isRelative(string $date): bool
+    {
+        $parsed = date_parse($date);
+
+        return 0 === $parsed['error_count'] && false === $parsed['year'] && !str_starts_with($date, '@');
+    }
+
+    /** A date that sets midnight in the zone of the date it modifies: "today", "midnight", "tomorrow", "today +1 day" */
+    public static function isMidnight(string $date): bool
+    {
+        $parsed = date_parse($date);
+
+        return 0 === $parsed['error_count'] && false === $parsed['year'] && 0 === $parsed['hour'] && 0 === $parsed['minute'];
     }
 }

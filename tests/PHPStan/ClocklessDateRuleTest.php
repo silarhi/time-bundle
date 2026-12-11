@@ -30,6 +30,9 @@ final class ClocklessDateRuleTest extends RuleTestCase
             ['new DateTime() reads the system clock: take now from the clock (ClockInterface::now(), Clock::get()->now()), today from AppCalendar::today().', 11],
             ['new DateTimeImmutable() reads the system clock: take now from the clock (ClockInterface::now(), Clock::get()->now()), today from AppCalendar::today().', 12],
             ['new DateTime() reads the system clock: take now from the clock (ClockInterface::now(), Clock::get()->now()), today from AppCalendar::today().', 13],
+            // A relative date held in a variable, or built from literals: what PHPStan knows of the value
+            ['new DateTimeImmutable() reads the system clock: take now from the clock (ClockInterface::now(), Clock::get()->now()), today from AppCalendar::today().', 35],
+            ['new DateTimeImmutable() reads the system clock: take now from the clock (ClockInterface::now(), Clock::get()->now()), today from AppCalendar::today().', 36],
         ]);
     }
 

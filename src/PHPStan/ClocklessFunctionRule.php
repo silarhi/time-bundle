@@ -56,7 +56,7 @@ final class ClocklessFunctionRule implements Rule
         $function = $node->name->toLowerString();
         $advice = self::ADVICE[$function] ?? match (true) {
             'gmdate' === $function && count($node->getArgs()) < 2 => 'reads the system clock: format() a date of the clock',
-            in_array($function, ['date_create', 'date_create_immutable'], true) && RelativeDate::readsTheClock($node->getArgs()) => 'reads the system clock: take now from the clock (ClockInterface::now(), Clock::get()->now())',
+            in_array($function, ['date_create', 'date_create_immutable'], true) && RelativeDate::readsTheClock($node->getArgs(), $scope) => 'reads the system clock: take now from the clock (ClockInterface::now(), Clock::get()->now())',
             default => null,
         };
         if (null === $advice) {
