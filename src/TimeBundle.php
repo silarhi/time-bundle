@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Silarhi\TimeBundle;
 
-use function array_merge;
 use function class_exists;
 use function date_default_timezone_set;
 
@@ -49,13 +48,6 @@ use Twig\Extension\AbstractExtension;
 
 final class TimeBundle extends AbstractBundle
 {
-    public const array DEFAULT_FORMATS = [
-        DateFormatter::DATE => 'dd/MM/y',
-        DateFormatter::DATE_TIME => 'dd/MM/y HH:mm',
-        DateFormatter::TIME => 'HH:mm',
-        DateFormatter::LONG => 'd MMMM y',
-    ];
-
     protected string $extensionAlias = 'silarhi_time';
 
     #[Override]
@@ -77,7 +69,7 @@ final class TimeBundle extends AbstractBundle
                     ->defaultValue('%kernel.default_locale%')
                 ->end()
                 ->arrayNode('formats')
-                    ->info('ICU patterns by name, added to or replacing date, date_time, time and long')
+                    ->info('ICU patterns by name, added to or replacing date, date_time, time and long (DateFormatter::DEFAULT_PATTERNS)')
                     ->useAttributeAsKey('name')
                     ->scalarPrototype()->end()
                 ->end()
@@ -105,6 +97,9 @@ final class TimeBundle extends AbstractBundle
     {
         $enabled = $this->readSwitches($builder);
 
+        if ($enabled['doctrine_utc_types'] && !class_exists(DateTimeUtcImmutableType::class)) {
+            throw new LogicException('silarhi_time.doctrine_utc_types needs the UTC types of doctrine/dbal 4.5 or later');
+        }
         if ($enabled['doctrine_utc_types'] && $builder->hasExtension('doctrine')) {
             $builder->prependExtensionConfig('doctrine', ['dbal' => ['types' => [
                 'datetime_immutable' => DateTimeUtcImmutableType::class,
@@ -148,7 +143,7 @@ final class TimeBundle extends AbstractBundle
         $services->set(AppCalendar::class)
             ->args([service(TimeZones::class), service('clock')]);
         $services->set(DateFormatter::class)
-            ->args([service(TimeZones::class), $locale, array_merge(self::DEFAULT_FORMATS, $formats)]);
+            ->args([service(TimeZones::class), $locale, $formats]);
 
         if (class_exists(AbstractExtension::class)) {
             $services->set(TimeExtension::class)

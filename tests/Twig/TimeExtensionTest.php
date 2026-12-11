@@ -17,7 +17,6 @@ use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\Format\DateFormatter;
-use Silarhi\TimeBundle\TimeBundle;
 use Silarhi\TimeBundle\Twig\TimeExtension;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\Clock\MockClock;
@@ -55,7 +54,7 @@ final class TimeExtensionTest extends TestCase
     {
         $zones = new TimeZones('Europe/Paris');
         $twig = new Environment(new ArrayLoader(['t' => $template]));
-        $twig->addExtension(new TimeExtension(new DateFormatter($zones, 'fr', TimeBundle::DEFAULT_FORMATS), new AppCalendar($zones, new MockClock($now))));
+        $twig->addExtension(new TimeExtension(new DateFormatter($zones, 'fr'), new AppCalendar($zones, new MockClock($now))));
 
         return $twig->render('t', $context);
     }

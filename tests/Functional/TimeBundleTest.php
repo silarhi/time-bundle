@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Silarhi\TimeBundle\Tests\Functional;
 
+use function class_exists;
 use function date_default_timezone_get;
 use function date_default_timezone_set;
 
@@ -20,12 +21,20 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Types\DateTimeUtcImmutableType;
 use Doctrine\DBAL\Types\DateTimeUtcType;
+
+use function is_array;
+
 use Override;
 use PHPUnit\Framework\TestCase;
+
+use function restore_exception_handler;
+use function set_exception_handler;
+
 use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\ErrorHandler\ErrorHandler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -40,13 +49,20 @@ final class TimeBundleTest extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        new Filesystem()->remove(sys_get_temp_dir() . '/silarhi-time-bundle');
+        (new Filesystem())->remove(sys_get_temp_dir() . '/silarhi-time-bundle');
     }
 
     #[Override]
     protected function tearDown(): void
     {
         date_default_timezone_set('UTC');
+
+        // FrameworkBundle 6.4 registers its error handler when the kernel boots, 7.x no longer does
+        $handler = set_exception_handler(null);
+        restore_exception_handler();
+        if (is_array($handler) && $handler[0] instanceof ErrorHandler) {
+            restore_exception_handler();
+        }
     }
 
     public function testTheDefaultsChangeNothingStored(): void
@@ -83,14 +99,24 @@ final class TimeBundleTest extends TestCase
         self::assertSame('2027-01-15', $forms->create(AppDayType::class, $day->getData())->createView()->vars['value']);
     }
 
-    public function testTheSwitchesTurnOnUtcStorage(): void
+    public function testTheDoctrineUtcTypes(): void
     {
-        date_default_timezone_set('Europe/Paris');
-        $container = $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => true, 'doctrine_utc_types' => true, 'serializer_utc' => true]);
+        if (!class_exists(DateTimeUtcImmutableType::class)) {
+            $this->expectExceptionMessage('silarhi_time.doctrine_utc_types needs the UTC types of doctrine/dbal 4.5 or later');
+        }
 
-        self::assertSame(TimeZones::SYSTEM, date_default_timezone_get());
+        $container = $this->boot(['app_timezone' => 'Europe/Paris', 'doctrine_utc_types' => true]);
+
         self::assertSame(['class' => DateTimeUtcImmutableType::class], $this->doctrineTypes($container)['datetime_immutable']);
         self::assertSame(['class' => DateTimeUtcType::class], $this->doctrineTypes($container)['datetime']);
+    }
+
+    public function testTheSwitchesTurnOnUtcForPhpAndTheSerializer(): void
+    {
+        date_default_timezone_set('Europe/Paris');
+        $container = $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => true, 'serializer_utc' => true]);
+
+        self::assertSame(TimeZones::SYSTEM, date_default_timezone_get());
         self::assertSame('2026-12-11T09:30:00Z', $this->serialize($container, new DateTimeImmutable('2026-12-11 10:30:00', new DateTimeZone('Europe/Paris'))));
     }
 

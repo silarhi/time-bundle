@@ -26,19 +26,26 @@ use Silarhi\TimeBundle\Zone\TimeZones;
  */
 final readonly class DateFormatter
 {
-    public const string DATE = 'date';
-    public const string DATE_TIME = 'date_time';
-    public const string TIME = 'time';
+    public const DATE = 'date';
+    public const DATE_TIME = 'date_time';
+    public const TIME = 'time';
     /** "15 novembre 2026", and "1er novembre 2026" in French */
-    public const string LONG = 'long';
+    public const LONG = 'long';
+
+    public const DEFAULT_PATTERNS = [
+        self::DATE => 'dd/MM/y',
+        self::DATE_TIME => 'dd/MM/y HH:mm',
+        self::TIME => 'HH:mm',
+        self::LONG => 'd MMMM y',
+    ];
 
     /**
-     * @param array<string, string> $patterns the ICU pattern of each format name
+     * @param array<string, string> $patterns the ICU pattern of each format name, added to DEFAULT_PATTERNS
      */
     public function __construct(
         private TimeZones $timeZones,
         private string $locale,
-        private array $patterns,
+        private array $patterns = [],
     ) {
     }
 
@@ -87,7 +94,7 @@ final readonly class DateFormatter
 
     private function format(DateTimeInterface $date, DateTimeZone $zone, string $format): string
     {
-        $pattern = $this->patterns[$format] ?? $format;
+        $pattern = $this->patterns[$format] ?? self::DEFAULT_PATTERNS[$format] ?? $format;
         // French writes the first day of a month as an ordinal, which ICU has no pattern for
         if (self::LONG === $format && str_starts_with($this->locale, 'fr') && '1' === DateTimeImmutable::createFromInterface($date)->setTimezone($zone)->format('j')) {
             return '1er ' . $this->formatPattern($date, $zone, (string) preg_replace('/^d+\s*/', '', $pattern));
@@ -98,6 +105,6 @@ final readonly class DateFormatter
 
     private function formatPattern(DateTimeInterface $date, DateTimeZone $zone, string $pattern): string
     {
-        return (string) new IntlDateFormatter($this->locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $zone, IntlDateFormatter::GREGORIAN, $pattern)->format($date);
+        return (string) (new IntlDateFormatter($this->locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $zone, IntlDateFormatter::GREGORIAN, $pattern))->format($date);
     }
 }

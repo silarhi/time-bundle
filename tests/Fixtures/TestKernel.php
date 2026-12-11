@@ -41,7 +41,7 @@ final class TestKernel extends Kernel
     public function __construct(
         private readonly array $timeConfig = ['app_timezone' => 'Europe/Paris'],
     ) {
-        parent::__construct('test', true);
+        parent::__construct('test', false);
     }
 
     #[Override]

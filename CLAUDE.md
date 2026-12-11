@@ -7,9 +7,12 @@ apps, Airbus MMS and Docland, by-night.fr and offre-parrainages.fr.
 
 ## Tech Stack
 
-- PHP 8.4+, Symfony 7.4 / 8.x, `ext-intl`; runtime: `symfony/clock`, `config`, `dependency-injection`, `http-kernel`
-- Optional, wired when installed: Twig, Form, Serializer (`serializer` bundle on 8.2+, `framework.serializer` on 7.4),
-  DoctrineBundle and DBAL 4.3+
+- PHP 8.2+, Symfony 6.4 / 7.x / 8.x, `ext-intl`; the only runtime dependency is `psr/clock`: `TimeZones`, `AppCalendar`
+  and `DateFormatter` work without a container, and a kernel that loads `TimeBundle` has `config`,
+  `dependency-injection` and `http-kernel` (dev dependencies, `conflict` below 6.4)
+- Optional, wired when installed: Twig 3, Form, Serializer (`serializer` bundle on 8.2+, `framework.serializer` before),
+  DoctrineBundle; `TimeZoneShift` needs DBAL 3.6+, `doctrine_utc_types` DBAL 4.5+ (its UTC types)
+- No PHP 8.3+ syntax: untyped class constants, `(new X())->`, no readonly anonymous class
 
 ## Repository Structure
 
@@ -38,6 +41,9 @@ tests/               # mirrors src/, Functional/ boots Fixtures/TestKernel (fram
 ```bash
 composer install
 vendor/bin/phpunit --no-coverage
+# the lowest dependencies, on the lowest PHP (composer.lock is not committed)
+PATH=/opt/homebrew/opt/php@8.2/bin:$PATH composer update --prefer-lowest
+PATH=/opt/homebrew/opt/php@8.2/bin:$PATH vendor/bin/phpunit --no-coverage
 vendor/bin/phpstan analyse
 vendor/bin/php-cs-fixer fix
 vendor/bin/rector process

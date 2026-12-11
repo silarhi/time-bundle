@@ -21,7 +21,7 @@ use DateTimeZone;
  */
 final readonly class TimeZones
 {
-    public const string SYSTEM = 'UTC';
+    public const SYSTEM = 'UTC';
 
     public function __construct(
         private string $appTimeZone,

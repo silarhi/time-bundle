@@ -16,6 +16,9 @@ of four kinds:
 composer require silarhi/time-bundle
 ```
 
+PHP 8.2+, Symfony 6.4, 7 or 8. `TimeZones`, `AppCalendar` and `DateFormatter` need nothing but `ext-intl` and
+`psr/clock`; the bundle wires them with Twig, Form, Serializer and DoctrineBundle when they are installed.
+
 ```yaml
 # config/packages/silarhi_time.yaml
 silarhi_time:
@@ -85,7 +88,7 @@ public function up(Schema $schema): void
 }
 ```
 
-`TimeZoneShift` writes PostgreSQL's `AT TIME ZONE` or MySQL's and MariaDB's `CONVERT_TZ`. MySQL and MariaDB only know a
+`doctrine_utc_types` needs DBAL 4.5+, which has the UTC types. `TimeZoneShift` (DBAL 3.6+) writes PostgreSQL's `AT TIME ZONE` or MySQL's and MariaDB's `CONVERT_TZ`. MySQL and MariaDB only know a
 zone name once their zone tables are loaded (`mysql_tzinfo_to_sql`): without them every date would become NULL, which
 `assertSupported()` refuses. Leave out the columns already in UTC (dates parsed from a `…Z` string, the audit tables of
 DH Auditor, `messenger_messages`) and the `date` columns.

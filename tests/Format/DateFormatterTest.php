@@ -17,7 +17,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Format\DateFormatter;
-use Silarhi\TimeBundle\TimeBundle;
 use Silarhi\TimeBundle\Zone\TimeZones;
 
 final class DateFormatterTest extends TestCase
@@ -61,7 +60,7 @@ final class DateFormatterTest extends TestCase
 
     public function testAFormatIsANameOrAPattern(): void
     {
-        $formatter = new DateFormatter(new TimeZones('Europe/Paris'), 'fr', [...TimeBundle::DEFAULT_FORMATS, 'seconds' => 'dd/MM/y HH:mm:ss']);
+        $formatter = new DateFormatter(new TimeZones('Europe/Paris'), 'fr', ['seconds' => 'dd/MM/y HH:mm:ss']);
         $instant = new DateTimeImmutable('2026-12-11 09:30:15 UTC');
 
         self::assertSame('11/12/2026 10:30:15', $formatter->userDateTime($instant, 'seconds'));
@@ -75,6 +74,6 @@ final class DateFormatterTest extends TestCase
 
     private function formatter(string $locale = 'fr'): DateFormatter
     {
-        return new DateFormatter(new TimeZones('Europe/Paris'), $locale, TimeBundle::DEFAULT_FORMATS);
+        return new DateFormatter(new TimeZones('Europe/Paris'), $locale);
     }
 }

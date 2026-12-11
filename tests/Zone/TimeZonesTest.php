@@ -39,13 +39,13 @@ final class TimeZonesTest extends TestCase
 
     public function testAnUnknownZoneFallsBackOnTheAppZone(): void
     {
-        self::assertSame('Europe/Paris', new TimeZones('Europe/Paris', $this->provider(null))->forUser()->getName());
+        self::assertSame('Europe/Paris', (new TimeZones('Europe/Paris', $this->provider(null)))->forUser()->getName());
     }
 
     private function provider(?DateTimeZone $zone): UserTimeZoneProviderInterface
     {
-        return new readonly class($zone) implements UserTimeZoneProviderInterface {
-            public function __construct(private ?DateTimeZone $zone)
+        return new class($zone) implements UserTimeZoneProviderInterface {
+            public function __construct(private readonly ?DateTimeZone $zone)
             {
             }
 
