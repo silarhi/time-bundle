@@ -1,0 +1,43 @@
+---
+title: Time Bundle
+description: Time zones for Symfony apps, UTC for storage and machines, one app zone for the rules, a user zone for display and calendar dates never converted, with Twig filters, form types and a migration to UTC storage.
+template: splash
+hero:
+    tagline: Time zones for Symfony, without a zone written in a template, a controller or a manager again. UTC for storage and machines, one app zone for the rules, a user zone for display, and calendar dates never converted.
+    actions:
+        - text: Get started
+          link: /getting-started/installation/
+          icon: right-arrow
+        - text: View on GitHub
+          link: https://github.com/silarhi/time-bundle
+          icon: github
+          variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+```bash
+composer require silarhi/time-bundle
+```
+
+<CardGrid>
+    <Card title="Four kinds of dates" icon="list-format">
+        System, app, user and calendar: each date says which zone it is read in, once.
+    </Card>
+    <Card title="Twig filters by kind" icon="seti:twig">
+        `app_format_date`, `user_format_datetime`, `calendar_format_date`, `iso_datetime`: no zone and no pattern in a
+        template.
+    </Card>
+    <Card title="Forms" icon="pencil">
+        Date-time fields shown in the user zone, and `AppDayType` for an instant typed as a day.
+    </Card>
+    <Card title="The day of the app" icon="seti:clock">
+        `AppCalendar::today()` and `dayOf()`: the right day between midnight and 2 am, whatever the `php.ini`.
+    </Card>
+    <Card title="UTC storage, when you move" icon="seti:db">
+        Opt-in UTC types, PHP's zone and serializer, and `TimeZoneShift` for the migration of the stored dates.
+    </Card>
+    <Card title="Light" icon="rocket">
+        `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed.
+    </Card>
+</CardGrid>

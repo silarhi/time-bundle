@@ -1,0 +1,29 @@
+---
+title: Services
+description: The services, form types and Twig extension of the Time Bundle, and what wires them.
+sidebar:
+    order: 3
+---
+
+Every service is private, with its class as id: inject it by type.
+
+| Service                 | Wired when                  | Tags                  |
+| ----------------------- | --------------------------- | --------------------- |
+| `TimeZones`             | always                      |                       |
+| `AppCalendar`           | always (reads `clock`)      |                       |
+| `DateFormatter`         | always                      |                       |
+| `TimeExtension`         | Twig is installed           | `twig.extension`      |
+| `DateTimeTypeExtension` | `symfony/form` is installed | `form.type_extension` |
+| `AppDayType`            | `symfony/form` is installed | `form.type`           |
+
+The classes live under `Silarhi\TimeBundle\`: `Zone\TimeZones`, `Zone\UserTimeZoneProviderInterface`,
+`Calendar\AppCalendar`, `Format\DateFormatter`, `Twig\TimeExtension`, `Form\Extension\DateTimeTypeExtension`,
+`Form\Type\AppDayType`, `Doctrine\Migration\TimeZoneShift` (static, for migrations) and
+`Exception\TimeZoneShiftException`.
+
+## Parameters
+
+| Parameter                      | Value                        |
+| ------------------------------ | ---------------------------- |
+| `silarhi_time.app_timezone`    | the `app_timezone` option    |
+| `silarhi_time.system_timezone` | the `system_timezone` option |
