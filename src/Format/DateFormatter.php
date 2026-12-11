@@ -25,7 +25,7 @@ use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
  * when something happened (user*() for the reader of the request, user*For() for a given user), calendar* for a day
  * without time, formatted as it is. The default patterns come from the bundle's configuration.
  */
-final readonly class DateFormatter
+final class DateFormatter
 {
     public const DATE = 'date';
     public const DATE_TIME = 'date_time';
@@ -40,13 +40,16 @@ final readonly class DateFormatter
         self::LONG => 'd MMMM y',
     ];
 
+    /** @var array<string, IntlDateFormatter> by zone and pattern */
+    private array $formatters = [];
+
     /**
      * @param array<string, string> $patterns the ICU pattern of each format name, added to DEFAULT_PATTERNS
      */
     public function __construct(
-        private TimeZones $timeZones,
-        private string $locale,
-        private array $patterns = [],
+        private readonly TimeZones $timeZones,
+        private readonly string $locale,
+        private readonly array $patterns = [],
     ) {
     }
 
@@ -124,6 +127,9 @@ final readonly class DateFormatter
 
     private function formatPattern(DateTimeInterface $date, DateTimeZone $zone, string $pattern): string
     {
-        return (string) (new IntlDateFormatter($this->locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $zone, IntlDateFormatter::GREGORIAN, $pattern))->format($date);
+        // An IntlDateFormatter costs twenty times its format(): one per zone and pattern, kept for the next dates
+        $formatter = $this->formatters[$zone->getName() . "\0" . $pattern] ??= new IntlDateFormatter($this->locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $zone, IntlDateFormatter::GREGORIAN, $pattern);
+
+        return (string) $formatter->format($date);
     }
 }
