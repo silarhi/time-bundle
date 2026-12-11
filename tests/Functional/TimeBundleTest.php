@@ -39,6 +39,8 @@ use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
 use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
@@ -87,6 +89,18 @@ final class TimeBundleTest extends TestCase
         $kernel->shutdown();
         $this->expectException(LogicException::class);
         AppCalendar::get();
+    }
+
+    public function testTheKernelGivesBackTheCalendarOfTheTestWhenItShutsDown(): void
+    {
+        $calendar = new AppCalendar(new TimeZones('Asia/Tokyo', new UserTimeZoneResolver(null)), new MockClock());
+        AppCalendar::set($calendar);
+        $kernel = new TestKernel(['app_timezone' => 'Europe/Paris']);
+        $kernel->boot();
+        self::assertNotSame($calendar, AppCalendar::get());
+
+        $kernel->shutdown();
+        self::assertSame($calendar, AppCalendar::get());
     }
 
     public function testTheDefaultsChangeNothingStored(): void

@@ -57,6 +57,9 @@ final class TimeBundle extends AbstractBundle
 {
     private const APP_CALENDAR = '.silarhi_time.app_calendar';
 
+    /** The calendar AppCalendar::get() gave before the kernel booted: a test's, given back at shutdown */
+    private ?AppCalendar $previousCalendar = null;
+
     protected string $extensionAlias = 'silarhi_time';
 
     #[Override]
@@ -201,14 +204,15 @@ final class TimeBundle extends AbstractBundle
 
         $calendar = true === $this->container?->has(self::APP_CALENDAR) ? $this->container->get(self::APP_CALENDAR) : null;
         if ($calendar instanceof AppCalendar) {
-            AppCalendar::set($calendar);
+            $this->previousCalendar = AppCalendar::set($calendar);
         }
     }
 
     #[Override]
     public function shutdown(): void
     {
-        AppCalendar::set(null);
+        AppCalendar::set($this->previousCalendar);
+        $this->previousCalendar = null;
     }
 
     /**

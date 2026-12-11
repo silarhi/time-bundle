@@ -13,14 +13,19 @@ declare(strict_types=1);
 
 namespace Silarhi\TimeBundle\PHPUnit;
 
+use function class_exists;
 use function date_default_timezone_set;
 
+use LogicException;
 use Override;
 use PHPUnit\Runner\Extension\Extension;
 use PHPUnit\Runner\Extension\Facade;
 use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
+use Symfony\Component\Clock\Clock;
 
 /**
  * PHP's zone for the whole run (parameter "timezone"), and the #[WithTimeZone] of each test:
@@ -53,8 +58,18 @@ final class TimeZoneExtension implements Extension
             date_default_timezone_set(TimeZones::create($parameters->get('timezone'))->getName());
         }
 
-        $switcher = new TimeZoneSwitcher();
+        $switcher = new TimeZoneSwitcher($parameters->has('app_timezone') ? self::calendar($parameters->get('app_timezone')) : null);
 
         return [new ApplyTimeZoneSubscriber($switcher), new RestoreTimeZoneSubscriber($switcher)];
+    }
+
+    /** On Symfony's global clock, so that ClockSensitiveTrait::mockTime() moves its days too */
+    private static function calendar(string $appTimeZone): AppCalendar
+    {
+        if (!class_exists(Clock::class)) {
+            throw new LogicException('The app_timezone parameter of TimeZoneExtension needs symfony/clock.');
+        }
+
+        return new AppCalendar(new TimeZones($appTimeZone, new UserTimeZoneResolver(null)), new Clock());
     }
 }

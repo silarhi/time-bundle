@@ -24,7 +24,8 @@ src/
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay(); get(), set by TimeBundle::boot()
 ├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names or ICU patterns
 ├── Twig/            # TimeExtension
-├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers),
+├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers; app_timezone: the
+│                    #   AppCalendar::get() of each test, on Symfony's global clock),
 │                    #   UserTimeZoneSensitiveTrait + MockUserTimeZoneResolver (wrapped in by
 │                    #   MockUserTimeZoneResolverPass when framework.test is on), DateAssertionsTrait, TimeServicesTrait
 ├── PHPStan/         # the rules of extension.neon (extra.phpstan, each off until its silarhiTime switch): ClocklessDateRule, ClocklessFunctionRule,

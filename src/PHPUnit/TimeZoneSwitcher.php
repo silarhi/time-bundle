@@ -19,6 +19,7 @@ use function method_exists;
 
 use ReflectionClass;
 use ReflectionMethod;
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\Zone\TimeZones;
 
 /**
@@ -30,11 +31,21 @@ final class TimeZoneSwitcher
 {
     private ?string $previous = null;
 
+    /** $calendar: the AppCalendar::get() of each test, until a kernel boots, when app_timezone is set */
+    public function __construct(
+        private readonly ?AppCalendar $calendar = null,
+    ) {
+    }
+
     /**
      * @param class-string $class
      */
     public function apply(string $class, string $method): void
     {
+        if ($this->calendar instanceof AppCalendar) {
+            AppCalendar::set($this->calendar);
+        }
+
         $attribute = (method_exists($class, $method) ? (new ReflectionMethod($class, $method))->getAttributes(WithTimeZone::class) : [])[0]
             ?? (new ReflectionClass($class))->getAttributes(WithTimeZone::class)[0]
             ?? null;
@@ -48,6 +59,10 @@ final class TimeZoneSwitcher
 
     public function restore(): void
     {
+        if ($this->calendar instanceof AppCalendar) {
+            AppCalendar::set(null);
+        }
+
         if (null !== $this->previous) {
             date_default_timezone_set($this->previous);
             $this->previous = null;
