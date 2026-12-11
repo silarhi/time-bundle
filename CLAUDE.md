@@ -27,6 +27,8 @@ src/
 ├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers),
 │                    #   UserTimeZoneSensitiveTrait + MockUserTimeZoneResolver (wrapped in by
 │                    #   MockUserTimeZoneResolverPass when framework.test is on), DateAssertionsTrait
+├── PHPStan/         # the rules of rules.neon (opt-in, not in extra.phpstan): ClocklessDateRule, ClocklessFunctionRule,
+│                    #   TimeZoneNameRule, IntlDateFormatterTimeZoneRule; the bundle runs them on its own src/
 ├── EasyAdmin/       # TimeZoneFieldConfigurator: the zone of each date field from its Doctrine type
 ├── Form/            # Extension/DateTimeTypeExtension (user zone), Type/AppDayType
 ├── Doctrine/        # Migration/TimeZoneShift (PostgreSQL, MySQL, MariaDB)
@@ -35,7 +37,8 @@ src/
 docs/                # the documentation site (Starlight, @silarhi/docs-kit), deployed to GitHub Pages
 tests/               # mirrors src/, Functional/ boots Fixtures/TestKernel (framework, twig, doctrine; null config:
                      #   without the bundle); Fixtures/PHPUnit/ holds a phpunit.xml that TimeZoneExtensionTest runs in
-                     #   a nested PHPUnit process; TimeZoneSubscribersTest builds PHPUnit's events by reflection
+                     #   a nested PHPUnit process; TimeZoneSubscribersTest builds PHPUnit's events by reflection;
+                     #   PHPStan/Data/ holds the code the rule tests analyse (out of PHPStan, Rector and the fixer)
 ```
 
 ## Documentation

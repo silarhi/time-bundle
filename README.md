@@ -48,6 +48,8 @@
   the stored dates (PostgreSQL, MySQL, MariaDB)
 - **Testable**: a PHPUnit extension that runs the suite in another zone, `#[WithTimeZone]` for one test,
   `mockUserTimeZone()` in kernel tests, `assertSameInstant()` and `assertCalendarDate()`
+- **PHPStan rules**: opt-in rules that refuse a date read from the system clock, a zone named in the code and an
+  `IntlDateFormatter` without a zone
 - **Fails loudly**: a zone PHP does not know throws, it never shows a date in another zone
 - **Light**: `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed
 
@@ -93,7 +95,7 @@ Everything else is on **[time-bundle.silarhi.dev](https://time-bundle.silarhi.de
 - [Installation](https://time-bundle.silarhi.dev/getting-started/installation/) and [the kinds of dates](https://time-bundle.silarhi.dev/getting-started/kinds-of-dates/)
 - [Twig](https://time-bundle.silarhi.dev/guides/twig/), [PHP](https://time-bundle.silarhi.dev/guides/php/) and [forms](https://time-bundle.silarhi.dev/guides/forms/) (EasyAdmin included)
 - [A user time zone](https://time-bundle.silarhi.dev/guides/user-time-zone/), [EasyAdmin](https://time-bundle.silarhi.dev/guides/forms/#easyadmin)
-- [Moving to UTC storage](https://time-bundle.silarhi.dev/guides/utc-storage/), [keeping it consistent](https://time-bundle.silarhi.dev/guides/consistency/)
+- [Moving to UTC storage](https://time-bundle.silarhi.dev/guides/utc-storage/), [keeping it consistent](https://time-bundle.silarhi.dev/guides/consistency/) (PHPStan rules)
 - [Testing](https://time-bundle.silarhi.dev/guides/testing/)
 - Reference: [configuration](https://time-bundle.silarhi.dev/reference/configuration/), [Twig](https://time-bundle.silarhi.dev/reference/twig/), [services](https://time-bundle.silarhi.dev/reference/services/)
 

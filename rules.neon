@@ -1,0 +1,11 @@
+# The rules of the Time Bundle, opt-in: include this file in the phpstan.neon of the app once it is ready for them
+#
+#     includes:
+#         - vendor/silarhi/time-bundle/rules.neon
+#
+# Their identifiers: silarhiTime.clock, silarhiTime.zoneName, silarhiTime.intlZone
+rules:
+    - Silarhi\TimeBundle\PHPStan\ClocklessDateRule
+    - Silarhi\TimeBundle\PHPStan\ClocklessFunctionRule
+    - Silarhi\TimeBundle\PHPStan\TimeZoneNameRule
+    - Silarhi\TimeBundle\PHPStan\IntlDateFormatterTimeZoneRule
