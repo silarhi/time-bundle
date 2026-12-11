@@ -28,3 +28,12 @@ function clock(string $day, int $timestamp): void
     $class = DateTimeImmutable::class;
     new $class();
 }
+
+function retention(): void
+{
+    $period = '-90 days';
+    new DateTimeImmutable($period);
+    new DateTimeImmutable('-' . '12 months');
+    $start = '2026-12-11';
+    new DateTimeImmutable($start);
+}

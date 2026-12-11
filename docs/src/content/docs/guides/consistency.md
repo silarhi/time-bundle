@@ -19,7 +19,7 @@ an app turns them on once it has moved its dates, all at once or one by one.
 parameters:
     silarhiTime:
         allRules: true
-        # or one by one: clock, zoneName, intlZone
+        # or one by one: clock, midnight, zoneName, intlZone
 ```
 
 Without the installer, include the extension first:
@@ -32,11 +32,14 @@ includes:
 | Identifier             | Reports                                                                                                                                                                          |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `silarhiTime.clock`    | `new DateTimeImmutable()`, `new DateTime('today')`, `time()`, `date()`, `strtotime()`, `mktime()`, `gmdate()` without timestamp, `date_create()`: the system clock or PHP's zone |
+| `silarhiTime.midnight` | `$clock->now()->setTime(0, 0)`, `->modify('today')`, also through `createFromInterface()`: midnight of now in PHP's zone, not in the app zone                                    |
 | `silarhiTime.zoneName` | `new DateTimeZone('Europe/Paris')`, `date_default_timezone_set('UTC')`: a zone named in the code                                                                                 |
 | `silarhiTime.intlZone` | `new IntlDateFormatter()`, `IntlDateFormatter::create()` or `datefmt_create()` without a time zone                                                                               |
 
 A date string relative to now (`'today'`, `'-90 days'`, `'10:00'`, `'next monday'`) reads the clock as much as no
-argument does; an absolute one (`'2026-12-11'`, `'@1765445400'`) does not. A zone read from a
+argument does, written in place or held in a constant (`new DateTimeImmutable(self::PERIOD)`); an absolute one
+(`'2026-12-11'`, `'@1765445400'`) does not. `silarhiTime.midnight` only reports midnight taken straight from a clock:
+`setTime(0, 0)` on a date that is already a day is no mistake. A zone read from a
 variable or a constant (`TimeZones::SYSTEM`) is not reported, nor a formatter given one.
 
 An app that moves step by step turns on the rules it is ready for (`allRules: true, intlZone: false`), or ignores an

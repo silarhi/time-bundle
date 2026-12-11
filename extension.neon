@@ -5,11 +5,12 @@
 #         silarhiTime:
 #             allRules: true
 #
-# Their identifiers: silarhiTime.clock, silarhiTime.zoneName, silarhiTime.intlZone
+# Their identifiers: silarhiTime.clock, silarhiTime.midnight, silarhiTime.zoneName, silarhiTime.intlZone
 parameters:
     silarhiTime:
         allRules: false
         clock: %silarhiTime.allRules%
+        midnight: %silarhiTime.allRules%
         zoneName: %silarhiTime.allRules%
         intlZone: %silarhiTime.allRules%
 
@@ -17,6 +18,7 @@ parametersSchema:
     silarhiTime: structure([
         allRules: bool(),
         clock: bool(),
+        midnight: bool(),
         zoneName: bool(),
         intlZone: bool(),
     ])
@@ -26,6 +28,8 @@ conditionalTags:
         phpstan.rules.rule: %silarhiTime.clock%
     Silarhi\TimeBundle\PHPStan\ClocklessFunctionRule:
         phpstan.rules.rule: %silarhiTime.clock%
+    Silarhi\TimeBundle\PHPStan\ClockMidnightRule:
+        phpstan.rules.rule: %silarhiTime.midnight%
     Silarhi\TimeBundle\PHPStan\TimeZoneNameRule:
         phpstan.rules.rule: %silarhiTime.zoneName%
     Silarhi\TimeBundle\PHPStan\IntlDateFormatterTimeZoneRule:
@@ -36,6 +40,8 @@ services:
         class: Silarhi\TimeBundle\PHPStan\ClocklessDateRule
     -
         class: Silarhi\TimeBundle\PHPStan\ClocklessFunctionRule
+    -
+        class: Silarhi\TimeBundle\PHPStan\ClockMidnightRule
     -
         class: Silarhi\TimeBundle\PHPStan\TimeZoneNameRule
     -

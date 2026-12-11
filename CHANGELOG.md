@@ -17,7 +17,8 @@
   (`mockUserTimeZone()` in kernel tests), `DateAssertionsTrait` (`assertSameInstant()`, `assertCalendarDate()`),
   `TimeServicesTrait` (the services built by hand, from a clock of the test)
 - PHPStan: `extension.neon`, registered by phpstan/extension-installer, its rules off until `silarhiTime.allRules` (or
-  `clock`, `zoneName`, `intlZone`): they refuse a date read from the system clock (`silarhiTime.clock`), a zone named in the
+  `clock`, `midnight`, `zoneName`, `intlZone`): they refuse a date read from the system clock, a relative date held in a
+  constant included (`silarhiTime.clock`), midnight of now in PHP's zone (`silarhiTime.midnight`), a zone named in the
   code (`silarhiTime.zoneName`) and an `IntlDateFormatter` without a zone (`silarhiTime.intlZone`)
 - Twig: `app_format_*`, `user_format_*`, `calendar_format_date`, `iso_date`, `iso_datetime` and `app_today()`;
   `DateFormatter::isoDate()`, a calendar value for a machine (`2026-12-11`), never converted

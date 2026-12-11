@@ -50,9 +50,10 @@ final class ExtensionTest extends TestCase
     public static function switches(): iterable
     {
         yield 'off by default' => [[], []];
-        yield 'all the rules' => [['allRules' => true], ['silarhiTime.clock' => 10, 'silarhiTime.zoneName' => 3, 'silarhiTime.intlZone' => 5]];
+        yield 'all the rules' => [['allRules' => true], ['silarhiTime.clock' => 12, 'silarhiTime.midnight' => 4, 'silarhiTime.zoneName' => 3, 'silarhiTime.intlZone' => 5]];
         yield 'one rule' => [['zoneName' => true], ['silarhiTime.zoneName' => 3]];
-        yield 'all but one' => [['allRules' => true, 'intlZone' => false], ['silarhiTime.clock' => 10, 'silarhiTime.zoneName' => 3]];
+        yield 'midnight alone' => [['midnight' => true], ['silarhiTime.midnight' => 4]];
+        yield 'all but one' => [['allRules' => true, 'intlZone' => false], ['silarhiTime.clock' => 12, 'silarhiTime.midnight' => 4, 'silarhiTime.zoneName' => 3]];
     }
 
     /**
@@ -80,6 +81,7 @@ final class ExtensionTest extends TestCase
             'analyse', '--no-progress', '--error-format=json', '--memory-limit=512M',
             '--configuration', escapeshellarg($config),
             escapeshellarg(__DIR__ . '/Data/clock.php'),
+            escapeshellarg(__DIR__ . '/Data/midnight.php'),
             escapeshellarg(__DIR__ . '/Data/zones.php'),
             '2>/dev/null',
         ]), $output);
