@@ -4,7 +4,8 @@
 
 ### Added
 
-- `TimeZones` (system, app and user zones), `AppCalendar` and `DateFormatter`
+- `TimeZones` (system, app and user zones), `AppCalendar` and `DateFormatter`; `AppCalendar::get()`, the calendar of
+  the kernel where nothing is injected (an entity, an enum), as `Clock::get()`
 - The zone of each user: `UserTimeZoneAwareInterface` on the user entity, read by `UserTimeZoneResolver` from the
   security token; `UserTimeZoneResolverInterface` (`resolve()`, `resolveForUser()`) for a resolver of your own; the
   reader of the request (`TimeZones::user()`, `DateFormatter::user*()`) or a given user, such as an email's recipient

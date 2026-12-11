@@ -21,7 +21,7 @@ src/
 ├── Zone/            # TimeZones (the only place that names a zone), UserTimeZoneAwareInterface (the user entity),
 │                    #   UserTimeZoneResolverInterface and UserTimeZoneResolver (the security token)
 ├── DependencyInjection/ # CheckUserTimeZoneResolverPass: refuses a user_timezone_resolver that is not one
-├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay()
+├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay(); get(), set by TimeBundle::boot()
 ├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names or ICU patterns
 ├── Twig/            # TimeExtension
 ├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers),

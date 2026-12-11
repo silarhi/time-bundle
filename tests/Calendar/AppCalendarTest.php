@@ -17,6 +17,7 @@ use function date_default_timezone_get;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
@@ -65,5 +66,26 @@ final class AppCalendarTest extends TestCase
         yield 'summer' => ['2026-07-01', '2026-06-30 22:00:00', '2026-07-01 22:00:00'];
         yield 'the day DST starts: 23 hours' => ['2026-03-29', '2026-03-28 23:00:00', '2026-03-29 22:00:00'];
         yield 'the day DST ends: 25 hours' => ['2026-10-25', '2026-10-24 22:00:00', '2026-10-25 23:00:00'];
+    }
+
+    public function testACalendarSetIsTheOneOfTheCodeWithoutServices(): void
+    {
+        $calendar = new AppCalendar(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), new MockClock('2026-12-11 23:30:00 UTC'));
+        AppCalendar::set($calendar);
+
+        try {
+            self::assertSame($calendar, AppCalendar::get());
+            self::assertSame('2026-12-12', AppCalendar::get()->today()->format('Y-m-d'));
+        } finally {
+            AppCalendar::set(null);
+        }
+    }
+
+    public function testNoCalendarFailsLoudly(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('No AppCalendar: boot a kernel with the Time Bundle, or set one with AppCalendar::set().');
+
+        AppCalendar::get();
     }
 }

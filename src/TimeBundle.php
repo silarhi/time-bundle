@@ -55,6 +55,8 @@ use Twig\Extension\AbstractExtension;
 
 final class TimeBundle extends AbstractBundle
 {
+    private const APP_CALENDAR = '.silarhi_time.app_calendar';
+
     protected string $extensionAlias = 'silarhi_time';
 
     #[Override]
@@ -162,6 +164,9 @@ final class TimeBundle extends AbstractBundle
             ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneResolverInterface::class)]);
         $services->set(AppCalendar::class)
             ->args([service(TimeZones::class), service('clock')]);
+        // For AppCalendar::get(), set when the kernel boots
+        $services->alias(self::APP_CALENDAR, AppCalendar::class)
+            ->public();
         $services->set(DateFormatter::class)
             ->args([service(TimeZones::class), $locale, $formats]);
 
@@ -193,6 +198,17 @@ final class TimeBundle extends AbstractBundle
         if (true === $this->container?->getParameter('silarhi_time.system_timezone')) {
             date_default_timezone_set(TimeZones::SYSTEM);
         }
+
+        $calendar = true === $this->container?->has(self::APP_CALENDAR) ? $this->container->get(self::APP_CALENDAR) : null;
+        if ($calendar instanceof AppCalendar) {
+            AppCalendar::set($calendar);
+        }
+    }
+
+    #[Override]
+    public function shutdown(): void
+    {
+        AppCalendar::set(null);
     }
 
     /**

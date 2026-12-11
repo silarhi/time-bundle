@@ -24,6 +24,7 @@ use Doctrine\DBAL\Types\DateTimeUtcType;
 
 use function is_array;
 
+use LogicException;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 use function restore_exception_handler;
 use function set_exception_handler;
 
+use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
@@ -63,6 +65,7 @@ final class TimeBundleTest extends TestCase
     protected function tearDown(): void
     {
         date_default_timezone_set('UTC');
+        AppCalendar::set(null);
 
         // FrameworkBundle 6.4 registers its error handler when the kernel boots, 7.x no longer does
         $handler = set_exception_handler(null);
@@ -70,6 +73,20 @@ final class TimeBundleTest extends TestCase
         if (is_array($handler) && $handler[0] instanceof ErrorHandler) {
             restore_exception_handler();
         }
+    }
+
+    public function testTheKernelSetsTheCalendarOfTheAppUntilItShutsDown(): void
+    {
+        $kernel = new TestKernel(['app_timezone' => 'Europe/Paris']);
+        $kernel->boot();
+
+        $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        self::assertSame($container->get(AppCalendar::class), AppCalendar::get());
+
+        $kernel->shutdown();
+        $this->expectException(LogicException::class);
+        AppCalendar::get();
     }
 
     public function testTheDefaultsChangeNothingStored(): void
