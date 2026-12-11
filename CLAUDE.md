@@ -27,8 +27,9 @@ src/
 ├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers),
 │                    #   UserTimeZoneSensitiveTrait + MockUserTimeZoneResolver (wrapped in by
 │                    #   MockUserTimeZoneResolverPass when framework.test is on), DateAssertionsTrait
-├── PHPStan/         # the rules of rules.neon (opt-in, not in extra.phpstan): ClocklessDateRule, ClocklessFunctionRule,
-│                    #   TimeZoneNameRule, IntlDateFormatterTimeZoneRule; the bundle runs them on its own src/
+├── PHPStan/         # the rules of extension.neon (extra.phpstan, each off until its silarhiTime switch): ClocklessDateRule, ClocklessFunctionRule,
+│                    #   TimeZoneNameRule, IntlDateFormatterTimeZoneRule; the bundle runs them on its own src/ (allRules)
+│                    #   ExtensionTest runs PHPStan on the switches; the fixer and lint-staged use --path-mode=intersection
 ├── EasyAdmin/       # TimeZoneFieldConfigurator: the zone of each date field from its Doctrine type
 ├── Form/            # Extension/DateTimeTypeExtension (user zone), Type/AppDayType
 ├── Doctrine/        # Migration/TimeZoneShift (PostgreSQL, MySQL, MariaDB)

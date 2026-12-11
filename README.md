@@ -48,7 +48,7 @@
   the stored dates (PostgreSQL, MySQL, MariaDB)
 - **Testable**: a PHPUnit extension that runs the suite in another zone, `#[WithTimeZone]` for one test,
   `mockUserTimeZone()` in kernel tests, `assertSameInstant()` and `assertCalendarDate()`
-- **PHPStan rules**: opt-in rules that refuse a date read from the system clock, a zone named in the code and an
+- **PHPStan rules**: registered by phpstan/extension-installer and off until `silarhiTime.allRules`, they refuse a date read from the system clock, a zone named in the code and an
   `IntlDateFormatter` without a zone
 - **Fails loudly**: a zone PHP does not know throws, it never shows a date in another zone
 - **Light**: `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed

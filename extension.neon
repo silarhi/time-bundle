@@ -1,0 +1,42 @@
+# The PHPStan rules of the Time Bundle, registered by phpstan/extension-installer (else include this file) and off
+# until the app turns them on, all at once or one by one:
+#
+#     parameters:
+#         silarhiTime:
+#             allRules: true
+#
+# Their identifiers: silarhiTime.clock, silarhiTime.zoneName, silarhiTime.intlZone
+parameters:
+    silarhiTime:
+        allRules: false
+        clock: %silarhiTime.allRules%
+        zoneName: %silarhiTime.allRules%
+        intlZone: %silarhiTime.allRules%
+
+parametersSchema:
+    silarhiTime: structure([
+        allRules: bool(),
+        clock: bool(),
+        zoneName: bool(),
+        intlZone: bool(),
+    ])
+
+conditionalTags:
+    Silarhi\TimeBundle\PHPStan\ClocklessDateRule:
+        phpstan.rules.rule: %silarhiTime.clock%
+    Silarhi\TimeBundle\PHPStan\ClocklessFunctionRule:
+        phpstan.rules.rule: %silarhiTime.clock%
+    Silarhi\TimeBundle\PHPStan\TimeZoneNameRule:
+        phpstan.rules.rule: %silarhiTime.zoneName%
+    Silarhi\TimeBundle\PHPStan\IntlDateFormatterTimeZoneRule:
+        phpstan.rules.rule: %silarhiTime.intlZone%
+
+services:
+    -
+        class: Silarhi\TimeBundle\PHPStan\ClocklessDateRule
+    -
+        class: Silarhi\TimeBundle\PHPStan\ClocklessFunctionRule
+    -
+        class: Silarhi\TimeBundle\PHPStan\TimeZoneNameRule
+    -
+        class: Silarhi\TimeBundle\PHPStan\IntlDateFormatterTimeZoneRule

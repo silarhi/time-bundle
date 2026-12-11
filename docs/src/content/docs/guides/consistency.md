@@ -10,12 +10,23 @@ the test suite run in [a zone far from UTC](/guides/testing/#run-the-suite-in-a-
 
 ## PHPStan
 
-The bundle ships PHPStan rules (PHPStan 2). They are not registered on install: include them once the app is ready.
+The bundle ships PHPStan rules (PHPStan 2). With
+[phpstan/extension-installer](https://github.com/phpstan/extension-installer) they are registered on install, and off:
+an app turns them on once it has moved its dates, all at once or one by one.
 
 ```yaml
 # phpstan.neon
+parameters:
+    silarhiTime:
+        allRules: true
+        # or one by one: clock, zoneName, intlZone
+```
+
+Without the installer, include the extension first:
+
+```yaml
 includes:
-    - vendor/silarhi/time-bundle/rules.neon
+    - vendor/silarhi/time-bundle/extension.neon
 ```
 
 | Identifier             | Reports                                                                                                                                                                          |
@@ -28,8 +39,8 @@ A date string relative to now (`'today'`, `'-90 days'`, `'10:00'`, `'next monday
 argument does; an absolute one (`'2026-12-11'`, `'@1765445400'`) does not. A zone read from a
 variable or a constant (`TimeZones::SYSTEM`) is not reported, nor a formatter given one.
 
-An app that moves step by step ignores an identifier where it has not moved yet, and its tests, which build dates
-from literals on purpose:
+An app that moves step by step turns on the rules it is ready for (`allRules: true, intlZone: false`), or ignores an
+identifier where it has not moved yet, such as its tests, which build dates from literals on purpose:
 
 ```yaml
 parameters:

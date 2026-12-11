@@ -1,8 +1,11 @@
 includes:
-    # the rules this bundle ships, on its own code
-    - rules.neon
+    # the extension of the bundle itself: phpstan/extension-installer only registers those of the dependencies
+    - extension.neon
 
 parameters:
+    # the rules this bundle ships, on its own code
+    silarhiTime:
+        allRules: true
     level: max
     paths:
         - src

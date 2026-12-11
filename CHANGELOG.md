@@ -14,7 +14,8 @@
 - EasyAdmin: `TimeZoneFieldConfigurator` sets the zone of every date field from the Doctrine type of its property
 - PHPUnit: `TimeZoneExtension` (PHP's zone for a run) and `#[WithTimeZone]` (for a test), `UserTimeZoneSensitiveTrait`
   (`mockUserTimeZone()` in kernel tests), `DateAssertionsTrait` (`assertSameInstant()`, `assertCalendarDate()`)
-- PHPStan: `rules.neon`, opt-in, refuses a date read from the system clock (`silarhiTime.clock`), a zone named in the
+- PHPStan: `extension.neon`, registered by phpstan/extension-installer, its rules off until `silarhiTime.allRules` (or
+  `clock`, `zoneName`, `intlZone`): they refuse a date read from the system clock (`silarhiTime.clock`), a zone named in the
   code (`silarhiTime.zoneName`) and an `IntlDateFormatter` without a zone (`silarhiTime.intlZone`)
 - Twig: `app_format_*`, `user_format_*`, `calendar_format_date`, `iso_datetime` and `app_today()`
 - Forms: the user zone of every `DateTimeType`, `AppDayType`
