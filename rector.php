@@ -25,7 +25,11 @@ return RectorConfig::configure()
         // Symfony 8.1 moves the bundle classes to DependencyInjection\Kernel: the bundle still supports 7.4
         RenameClassRector::class,
         // UserInterface::eraseCredentials() on Symfony 6.4 and 7.x, gone from 8.x
-        RemoveEmptyClassMethodRector::class => [__DIR__ . '/tests/Fixtures/User.php'],
+        RemoveEmptyClassMethodRector::class => [
+            __DIR__ . '/tests/Fixtures/User.php',
+            // read by TimeZoneSwitcherTest through their #[WithTimeZone]
+            __DIR__ . '/tests/Fixtures/PHPUnit/InTokyo.php',
+        ],
     ])
     ->withPhpSets()
     ->withComposerBased()

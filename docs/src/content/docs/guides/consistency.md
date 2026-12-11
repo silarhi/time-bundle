@@ -30,5 +30,5 @@ Each prints what it finds and exits 0 when it finds something: fail the job then
       exit $failed
 ```
 
-The test suite can run in the old zone too: `php -d date.timezone=Europe/Paris vendor/bin/phpunit` passes once
-`system_timezone` is on, which is what it promises.
+The test suite can run in a zone far from UTC too, with the [PHPUnit extension](/guides/testing/): code that leans on
+the `php.ini` fails at once.

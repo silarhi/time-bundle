@@ -24,13 +24,18 @@ src/
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay()
 ├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDateTime(); format names or ICU patterns
 ├── Twig/            # TimeExtension
+├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers),
+│                    #   UserTimeZoneSensitiveTrait + MockUserTimeZoneResolver (wrapped in by
+│                    #   MockUserTimeZoneResolverPass when framework.test is on), DateAssertionsTrait
 ├── EasyAdmin/       # TimeZoneFieldConfigurator: the zone of each date field from its Doctrine type
 ├── Form/            # Extension/DateTimeTypeExtension (user zone), Type/AppDayType
 ├── Doctrine/        # Migration/TimeZoneShift (PostgreSQL, MySQL, MariaDB)
 ├── Exception/
 └── TimeBundle.php   # configuration, services, the opt-in prepends (doctrine, serializer), PHP's zone at boot
 docs/                # the documentation site (Starlight, @silarhi/docs-kit), deployed to GitHub Pages
-tests/               # mirrors src/, Functional/ boots Fixtures/TestKernel (framework, twig, doctrine)
+tests/               # mirrors src/, Functional/ boots Fixtures/TestKernel (framework, twig, doctrine; null config:
+                     #   without the bundle); Fixtures/PHPUnit/ holds a phpunit.xml that TimeZoneExtensionTest runs in
+                     #   a nested PHPUnit process; TimeZoneSubscribersTest builds PHPUnit's events by reflection
 ```
 
 ## Documentation

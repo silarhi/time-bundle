@@ -30,6 +30,7 @@ use LogicException;
 use Override;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\DependencyInjection\CheckUserTimeZoneResolverPass;
+use Silarhi\TimeBundle\DependencyInjection\MockUserTimeZoneResolverPass;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Extension\DateTimeTypeExtension;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
@@ -62,6 +63,8 @@ final class TimeBundle extends AbstractBundle
         parent::build($container);
 
         $container->addCompilerPass(new CheckUserTimeZoneResolverPass());
+        // After the check, which reads the resolver of the app
+        $container->addCompilerPass(new MockUserTimeZoneResolverPass());
     }
 
     #[Override]

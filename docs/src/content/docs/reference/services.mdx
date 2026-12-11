@@ -7,16 +7,17 @@ sidebar:
 
 Every service is private, with its class as id: inject it by type.
 
-| Service                     | Wired when                                          | Tags                                   |
-| --------------------------- | --------------------------------------------------- | -------------------------------------- |
-| `TimeZones`                 | always                                              |                                        |
-| `UserTimeZoneResolver`      | always, reads `security.token_storage` when present |                                        |
-| `AppCalendar`               | always (reads `clock`)                              |                                        |
-| `DateFormatter`             | always                                              |                                        |
-| `TimeExtension`             | Twig is installed                                   | `twig.extension`                       |
-| `DateTimeTypeExtension`     | `symfony/form` is installed                         | `form.type_extension`                  |
-| `AppDayType`                | `symfony/form` is installed                         | `form.type`                            |
-| `TimeZoneFieldConfigurator` | EasyAdmin is installed                              | `ea.field_configurator` (priority 100) |
+| Service                     | Wired when                                          | Tags                                                                                        |
+| --------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `TimeZones`                 | always                                              |                                                                                             |
+| `UserTimeZoneResolver`      | always, reads `security.token_storage` when present |                                                                                             |
+| `AppCalendar`               | always (reads `clock`)                              |                                                                                             |
+| `DateFormatter`             | always                                              |                                                                                             |
+| `TimeExtension`             | Twig is installed                                   | `twig.extension`                                                                            |
+| `DateTimeTypeExtension`     | `symfony/form` is installed                         | `form.type_extension`                                                                       |
+| `AppDayType`                | `symfony/form` is installed                         | `form.type`                                                                                 |
+| `MockUserTimeZoneResolver`  | the test environment (`framework.test`)             | wraps the resolver, for [`mockUserTimeZone()`](/guides/testing/#mock-the-zone-of-the-users) |
+| `TimeZoneFieldConfigurator` | EasyAdmin is installed                              | `ea.field_configurator` (priority 100)                                                      |
 
 `UserTimeZoneResolverInterface` is an autowiring alias of the resolver: `UserTimeZoneResolver`, or the service of
 [`user_timezone_resolver`](/reference/configuration/).
