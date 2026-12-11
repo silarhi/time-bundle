@@ -1,34 +1,65 @@
 ---
 title: Keeping it consistent
-description: CI checks that refuse a zone written outside one place, a Twig date filter and a date made without the clock.
+description: PHPStan rules that refuse a date read from the system clock, a zone named in the code and a zone-less IntlDateFormatter, and a CI check for the Twig date filters.
 sidebar:
     order: 6
 ---
 
-Once an app has moved its dates, three `git grep` keep it there. Run them in CI next to the tests:
+Once an app has moved its dates, three checks keep it there: PHPStan for the PHP, a `git grep` for the templates, and
+the test suite run in [a zone far from UTC](/guides/testing/#run-the-suite-in-a-zone-far-from-utc).
 
-```bash
-# A zone named outside the configuration and the kernel
-git grep -nE "Europe/Paris|'UTC'|new DateTimeZone\(|date_default_timezone_set\(" -- src templates ':!src/Kernel.php'
+## PHPStan
 
-# A Twig date filter instead of a filter of its kind
-git grep -nE '\|(date|format_date|format_datetime|format_time)\b' -- templates
+The bundle ships PHPStan rules (PHPStan 2). With
+[phpstan/extension-installer](https://github.com/phpstan/extension-installer) they are registered on install, and off:
+an app turns them on once it has moved its dates, all at once or one by one.
 
-# A date made without the clock
-git grep -nE -e 'new \\?DateTime(Immutable)?\(\)|(^|[^a-zA-Z0-9_>:$\\])\\?date\(' --and --not -e 'function date\(' -- src
+```yaml
+# phpstan.neon
+parameters:
+    silarhiTime:
+        allRules: true
+        # or one by one: clock, zoneName, intlZone
 ```
 
-Each prints what it finds and exits 0 when it finds something: fail the job then.
+Without the installer, include the extension first:
+
+```yaml
+includes:
+    - vendor/silarhi/time-bundle/extension.neon
+```
+
+| Identifier             | Reports                                                                                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `silarhiTime.clock`    | `new DateTimeImmutable()`, `new DateTime('today')`, `time()`, `date()`, `strtotime()`, `mktime()`, `gmdate()` without timestamp, `date_create()`: the system clock or PHP's zone |
+| `silarhiTime.zoneName` | `new DateTimeZone('Europe/Paris')`, `date_default_timezone_set('UTC')`: a zone named in the code                                                                                 |
+| `silarhiTime.intlZone` | `new IntlDateFormatter()`, `IntlDateFormatter::create()` or `datefmt_create()` without a time zone                                                                               |
+
+A date string relative to now (`'today'`, `'-90 days'`, `'10:00'`, `'next monday'`) reads the clock as much as no
+argument does; an absolute one (`'2026-12-11'`, `'@1765445400'`) does not. A zone read from a
+variable or a constant (`TimeZones::SYSTEM`) is not reported, nor a formatter given one.
+
+An app that moves step by step turns on the rules it is ready for (`allRules: true, intlZone: false`), or ignores an
+identifier where it has not moved yet, such as its tests, which build dates from literals on purpose:
+
+```yaml
+parameters:
+    ignoreErrors:
+        - identifier: silarhiTime.zoneName
+          path: tests/*
+```
+
+## Templates
+
+PHPStan does not read Twig: a `git grep` refuses a date filter that is not of its kind. Run it in CI next to the
+tests:
 
 ```yaml
 # .github/workflows/ci.yml
-- name: Dates
+- name: Twig dates
   run: |
-      failed=0
-      if git grep -nE '\|(date|format_date|format_datetime|format_time)\b' -- templates; then failed=1; fi
-      # ...
-      exit $failed
+      if git grep -nE '\|(date|format_date|format_datetime|format_time)\b' -- templates; then
+          echo "A date filter above: use app_format_*, user_format_*, calendar_format_date or iso_datetime"
+          exit 1
+      fi
 ```
-
-The test suite can run in a zone far from UTC too, with the [PHPUnit extension](/guides/testing/): code that leans on
-the `php.ini` fails at once.

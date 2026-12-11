@@ -12,7 +12,8 @@
         "twig",
         "doctrine",
         "easyadmin",
-        "phpunit"
+        "phpunit",
+        "phpstan"
     ],
     "authors": [
         {
@@ -37,6 +38,7 @@
         "easycorp/easyadmin-bundle": "^4.10 || ^5.0",
         "ergebnis/composer-normalize": "^2.59.0",
         "friendsofphp/php-cs-fixer": "^3.95.33",
+        "nikic/php-parser": "^5.9",
         "phpstan/extension-installer": "^1.4.4",
         "phpstan/phpstan": "^2.4.0",
         "phpstan/phpstan-phpunit": "^2.1.10",
@@ -73,6 +75,7 @@
         "doctrine/dbal": "TimeZoneShift: the SQL that moves stored instants from one zone to another (PostgreSQL, MySQL, MariaDB)",
         "doctrine/doctrine-bundle": "doctrine_utc_types: datetime and datetime_immutable stored in UTC (DBAL 4.3+, which has the UTC types)",
         "easycorp/easyadmin-bundle": "The date fields of EasyAdmin in the zone of their kind, without a timezone on each field",
+        "phpstan/phpstan": "PHPStan rules (registered by phpstan/extension-installer, off until silarhiTime.allRules) that refuse a date read from the system clock, a zone named in the code and a zone-less IntlDateFormatter",
         "phpunit/phpunit": "TimeZoneExtension and #[WithTimeZone] (PHP's zone for a run or a test), mockUserTimeZone() in kernel tests, assertSameInstant() and assertCalendarDate()",
         "symfony/form": "A date-time field shown in the user zone, AppDayType for an instant typed as a day",
         "symfony/framework-bundle": "Register Silarhi\\TimeBundle\\TimeBundle to wire the services, Twig filters and form types (optional: TimeZones, AppCalendar and DateFormatter work without a container)",
@@ -102,6 +105,13 @@
             "*": "dist"
         },
         "sort-packages": true
+    },
+    "extra": {
+        "phpstan": {
+            "includes": [
+                "extension.neon"
+            ]
+        }
     },
     "scripts": {
         "bump:tools": "@composer bump ergebnis/composer-normalize friendsofphp/php-cs-fixer phpstan/* phpunit/phpunit rector/rector",

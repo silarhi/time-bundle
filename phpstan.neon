@@ -1,10 +1,24 @@
+includes:
+    # the extension of the bundle itself: phpstan/extension-installer only registers those of the dependencies
+    - extension.neon
+
 parameters:
+    # the rules this bundle ships, on its own code
+    silarhiTime:
+        allRules: true
     level: max
     paths:
         - src
         - tests
     tmpDir: var/tools/phpstan
+    excludePaths:
+        # read by the rule tests, which expect the errors they hold
+        - tests/PHPStan/Data/*
     ignoreErrors:
+        # the tests build zones from their names on purpose
+        -
+            identifier: silarhiTime.zoneName
+            path: tests/*
         # Symfony 6.4 and 7.x type getExtensionConfig() as arrays, 8.x as mixed: the check is needed there only
         -
             identifier: function.alreadyNarrowedType

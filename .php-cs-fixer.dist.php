@@ -25,6 +25,8 @@ $finder = PhpCsFixer\Finder::create()
     ->notPath([
         'node_modules',
         'var',
+        // read by the rule tests, which expect the errors they hold on their lines
+        'tests/PHPStan/Data',
         // written by the FrameworkBundle of the test kernel
         'config/reference.php',
     ])
