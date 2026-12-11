@@ -10,7 +10,8 @@
         "date",
         "intl",
         "twig",
-        "doctrine"
+        "doctrine",
+        "easyadmin"
     ],
     "authors": [
         {
@@ -32,6 +33,7 @@
     "require-dev": {
         "doctrine/dbal": "^3.6 || ^4.0",
         "doctrine/doctrine-bundle": "^2.11 || ^3.0",
+        "easycorp/easyadmin-bundle": "^4.10 || ^5.0",
         "ergebnis/composer-normalize": "^2.59.0",
         "friendsofphp/php-cs-fixer": "^3.95.33",
         "phpstan/extension-installer": "^1.4.4",
@@ -49,6 +51,7 @@
         "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
         "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
         "symfony/polyfill-php83": "^1.44.1",
+        "symfony/security-core": "^6.4 || ^7.0 || ^8.0",
         "symfony/serializer": "^6.4 || ^7.0 || ^8.0",
         "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
         "symfony/yaml": "^6.4 || ^7.0 || ^8.0",
@@ -56,17 +59,21 @@
     },
     "conflict": {
         "doctrine/dbal": "<3.6",
+        "easycorp/easyadmin-bundle": "<4.10",
         "symfony/config": "<6.4",
         "symfony/dependency-injection": "<6.4",
         "symfony/form": "<6.4",
         "symfony/http-kernel": "<6.4",
+        "symfony/security-core": "<6.4",
         "twig/twig": "<3.0"
     },
     "suggest": {
         "doctrine/dbal": "TimeZoneShift: the SQL that moves stored instants from one zone to another (PostgreSQL, MySQL, MariaDB)",
         "doctrine/doctrine-bundle": "doctrine_utc_types: datetime and datetime_immutable stored in UTC (DBAL 4.3+, which has the UTC types)",
+        "easycorp/easyadmin-bundle": "The date fields of EasyAdmin in the zone of their kind, without a timezone on each field",
         "symfony/form": "A date-time field shown in the user zone, AppDayType for an instant typed as a day",
         "symfony/framework-bundle": "Register Silarhi\\TimeBundle\\TimeBundle to wire the services, Twig filters and form types (optional: TimeZones, AppCalendar and DateFormatter work without a container)",
+        "symfony/security-core": "DefaultTimeZoneProvider reads the zone of the logged-in user (UserTimeZoneAwareInterface)",
         "symfony/serializer": "serializer_utc: dates written in RFC 3339, in UTC",
         "twig/twig": "app_format_*, user_format_*, calendar_format_date, iso_datetime and app_today()"
     },

@@ -21,6 +21,7 @@ use function is_int;
 use Override;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\Format\DateFormatter;
+use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -28,8 +29,9 @@ use Twig\TwigFunction;
 /**
  * The dates of the templates, by kind: app_* for what a rule of the app dates, user_* for when something happened,
  * calendar_format_date for a day without time, iso_datetime for a machine. A template names no zone, and in the usual
- * case no format. A string is a date as PHP reads it (a day "2026-12-11", an ATOM date of a JSON column), an int a Unix
- * timestamp in UTC (a day of a YAML file); null gives an empty string.
+ * case no format; a user_* filter takes the user to read for (`user: recipient`, in an email). A string is a date as
+ * PHP reads it (a day "2026-12-11", an ATOM date of a JSON column), an int a Unix timestamp in UTC (a day of a YAML
+ * file); null gives an empty string.
  */
 final class TimeExtension extends AbstractExtension
 {
@@ -77,19 +79,19 @@ final class TimeExtension extends AbstractExtension
         return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->appTime($date, $format) : '';
     }
 
-    public function userFormatDate(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE): string
+    public function userFormatDate(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userDate($date, $format) : '';
+        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userDate($date, $format, $user) : '';
     }
 
-    public function userFormatDatetime(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE_TIME): string
+    public function userFormatDatetime(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE_TIME, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userDateTime($date, $format) : '';
+        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userDateTime($date, $format, $user) : '';
     }
 
-    public function userFormatTime(DateTimeInterface|string|int|null $date, string $format = DateFormatter::TIME): string
+    public function userFormatTime(DateTimeInterface|string|int|null $date, string $format = DateFormatter::TIME, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userTime($date, $format) : '';
+        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userTime($date, $format, $user) : '';
     }
 
     public function calendarFormatDate(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE): string

@@ -45,28 +45,24 @@ birth date or the days of an offer.
 
 ## EasyAdmin
 
-EasyAdmin reads its zone and formats from the dashboard, which every CRUD controller starts from:
+With EasyAdmin installed (4.10+ or 5), the bundle sets the zone of every date field from the Doctrine type of its
+property, before EasyAdmin formats it:
+
+| Field                        | Doctrine type                    | Zone            | Form type                   |
+| ---------------------------- | -------------------------------- | --------------- | --------------------------- |
+| `DateTimeField`, `TimeField` | `datetime`, `datetime_immutable` | user            | unchanged                   |
+| `DateField`, `TimeField`     | `date`, `time` (and immutable)   | the value's own | unchanged: a calendar value |
+| `DateField`                  | `datetime`, `datetime_immutable` | app             | `AppDayType`, unless set    |
+
+A field that sets its own zone (`->setTimezone()`) or form type keeps it. The dashboard only keeps the formats:
 
 ```php
-use Silarhi\TimeBundle\Zone\TimeZones;
-
-public function __construct(private readonly TimeZones $timeZones)
-{
-}
-
 public function configureCrud(): Crud
 {
     return Crud::new()
-        ->setTimezone($this->timeZones->forUser()->getName())
         ->setDateFormat('dd/MM/y')
         ->setDateTimeFormat('dd/MM/y HH:mm');
 }
 ```
 
-An instant typed as a day takes `AppDayType` and shows in the app zone:
-
-```php
-yield DateField::new('sunsetAt')
-    ->setFormType(AppDayType::class)
-    ->setTimezone($this->timeZones->app()->getName());
-```
+EasyAdmin's zone only changes what a list or a detail page shows; the forms read theirs from the field types above.

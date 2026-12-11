@@ -17,6 +17,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\Format\DateFormatter;
+use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Twig\TimeExtension;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\Clock\MockClock;
@@ -39,6 +40,14 @@ final class TimeExtensionTest extends TestCase
         self::assertSame('15/11/2026', $this->render('{{ d|calendar_format_date }}', ['d' => 1794700800]));
         self::assertSame('11/12/2026 10:30', $this->render('{{ d|user_format_datetime }}', ['d' => '2026-12-11T09:30:00+00:00']));
         self::assertSame('', $this->render('{{ d|app_format_date }}', ['d' => null]));
+    }
+
+    public function testAUserFilterTakesTheUserToReadFor(): void
+    {
+        self::assertSame(
+            '18:30|11/12/2026|11/12/2026 18:30|00:30',
+            $this->render('{{ d|user_format_time(user: u) }}|{{ d|user_format_date(user: u) }}|{{ d|user_format_datetime(user: u) }}|{{ d|user_format_time }}', ['d' => new DateTimeImmutable('2026-12-11 23:30:00 UTC'), 'u' => new User('America/New_York')]),
+        );
     }
 
     public function testTodayIsTheDayOfTheApp(): void

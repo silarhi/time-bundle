@@ -18,10 +18,11 @@ use DateTimeInterface;
 use DateTimeZone;
 use IntlDateFormatter;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
 
 /**
  * The only place that writes a date for a person, in ICU patterns: app* for what a rule of the app dates, user* for
- * when something happened, calendar* for a day without time, formatted as it is. The default patterns come from the
+ * when something happened (in the zone of the reader, or of the user given), calendar* for a day without time, formatted as it is. The default patterns come from the
  * bundle's configuration.
  */
 final readonly class DateFormatter
@@ -65,19 +66,19 @@ final readonly class DateFormatter
         return $this->format($date, $this->timeZones->app(), $format);
     }
 
-    public function userDate(DateTimeInterface $date, string $format = self::DATE): string
+    public function userDate(DateTimeInterface $date, string $format = self::DATE, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return $this->format($date, $this->timeZones->forUser(), $format);
+        return $this->format($date, $this->timeZones->forUser($user), $format);
     }
 
-    public function userDateTime(DateTimeInterface $date, string $format = self::DATE_TIME): string
+    public function userDateTime(DateTimeInterface $date, string $format = self::DATE_TIME, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return $this->format($date, $this->timeZones->forUser(), $format);
+        return $this->format($date, $this->timeZones->forUser($user), $format);
     }
 
-    public function userTime(DateTimeInterface $date, string $format = self::TIME): string
+    public function userTime(DateTimeInterface $date, string $format = self::TIME, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return $this->format($date, $this->timeZones->forUser(), $format);
+        return $this->format($date, $this->timeZones->forUser($user), $format);
     }
 
     /** A day without time, in its own zone: never converted */

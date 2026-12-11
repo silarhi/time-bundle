@@ -13,10 +13,10 @@ declare(strict_types=1);
 
 namespace Silarhi\TimeBundle\Tests\Zone;
 
-use DateTimeZone;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneProvider;
+use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
-use Silarhi\TimeBundle\Zone\UserTimeZoneProviderInterface;
 
 final class TimeZonesTest extends TestCase
 {
@@ -29,30 +29,20 @@ final class TimeZonesTest extends TestCase
         self::assertSame('Europe/Paris', $zones->forUser()->getName());
     }
 
+    public function testAUserReadsInTheirOwnZone(): void
+    {
+        $zones = new TimeZones('Europe/Paris');
+
+        self::assertSame('Europe/Berlin', $zones->forUser(new User('Europe/Berlin'))->getName());
+        self::assertSame('Europe/Paris', $zones->forUser(new User(null))->getName());
+    }
+
     public function testAProviderGivesTheZoneOfThePersonReading(): void
     {
-        $zones = new TimeZones('Europe/Paris', $this->provider(new DateTimeZone('Europe/Berlin')));
+        $zones = new TimeZones('Europe/Paris', new NewYorkTimeZoneProvider());
 
-        self::assertSame('Europe/Berlin', $zones->forUser()->getName());
+        self::assertSame('America/New_York', $zones->forUser()->getName());
+        self::assertSame('America/New_York', $zones->forUser(new User('Europe/Berlin'))->getName());
         self::assertSame('Europe/Paris', $zones->app()->getName());
-    }
-
-    public function testAnUnknownZoneFallsBackOnTheAppZone(): void
-    {
-        self::assertSame('Europe/Paris', (new TimeZones('Europe/Paris', $this->provider(null)))->forUser()->getName());
-    }
-
-    private function provider(?DateTimeZone $zone): UserTimeZoneProviderInterface
-    {
-        return new class($zone) implements UserTimeZoneProviderInterface {
-            public function __construct(private readonly ?DateTimeZone $zone)
-            {
-            }
-
-            public function getTimeZone(): ?DateTimeZone
-            {
-                return $this->zone;
-            }
-        };
     }
 }

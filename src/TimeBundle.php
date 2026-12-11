@@ -18,8 +18,10 @@ use function date_default_timezone_set;
 
 use Doctrine\DBAL\Types\DateTimeUtcImmutableType;
 use Doctrine\DBAL\Types\DateTimeUtcType;
+use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
 
 use function in_array;
+use function interface_exists;
 use function is_array;
 use function is_bool;
 use function is_string;
@@ -27,11 +29,14 @@ use function is_string;
 use LogicException;
 use Override;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
+use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Extension\DateTimeTypeExtension;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Format\DateFormatter;
 use Silarhi\TimeBundle\Twig\TimeExtension;
+use Silarhi\TimeBundle\Zone\DefaultTimeZoneProvider;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneProviderInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -74,7 +79,7 @@ final class TimeBundle extends AbstractBundle
                     ->scalarPrototype()->end()
                 ->end()
                 ->scalarNode('user_timezone_provider')
-                    ->info('The id of a UserTimeZoneProviderInterface service: without it, a person reads in the app zone')
+                    ->info('The id of a UserTimeZoneProviderInterface service, DefaultTimeZoneProvider by default: the zone of a logged-in UserTimeZoneAwareInterface user')
                     ->defaultNull()
                 ->end()
                 ->booleanNode('system_timezone')
@@ -138,11 +143,11 @@ final class TimeBundle extends AbstractBundle
             ->set('silarhi_time.system_timezone', $systemTimeZone);
 
         $services = $container->services();
+        $services->set(DefaultTimeZoneProvider::class)
+            ->args([service('security.token_storage')->nullOnInvalid()]);
+        $services->alias(UserTimeZoneProviderInterface::class, $userTimeZoneProvider ?? DefaultTimeZoneProvider::class);
         $services->set(TimeZones::class)
-            ->args([
-                param('silarhi_time.app_timezone'),
-                null !== $userTimeZoneProvider ? service($userTimeZoneProvider) : null,
-            ]);
+            ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneProviderInterface::class)]);
         $services->set(AppCalendar::class)
             ->args([service(TimeZones::class), service('clock')]);
         $services->set(DateFormatter::class)
@@ -152,6 +157,12 @@ final class TimeBundle extends AbstractBundle
             $services->set(TimeExtension::class)
                 ->args([service(DateFormatter::class), service(AppCalendar::class)])
                 ->tag('twig.extension');
+        }
+
+        if (interface_exists(FieldConfiguratorInterface::class)) {
+            $services->set(TimeZoneFieldConfigurator::class)
+                ->args([service(TimeZones::class)])
+                ->tag('ea.field_configurator', ['priority' => TimeZoneFieldConfigurator::PRIORITY]);
         }
 
         if (class_exists(AbstractType::class)) {

@@ -7,16 +7,22 @@ sidebar:
 
 Every service is private, with its class as id: inject it by type.
 
-| Service                 | Wired when                  | Tags                  |
-| ----------------------- | --------------------------- | --------------------- |
-| `TimeZones`             | always                      |                       |
-| `AppCalendar`           | always (reads `clock`)      |                       |
-| `DateFormatter`         | always                      |                       |
-| `TimeExtension`         | Twig is installed           | `twig.extension`      |
-| `DateTimeTypeExtension` | `symfony/form` is installed | `form.type_extension` |
-| `AppDayType`            | `symfony/form` is installed | `form.type`           |
+| Service                     | Wired when                                          | Tags                                   |
+| --------------------------- | --------------------------------------------------- | -------------------------------------- |
+| `TimeZones`                 | always                                              |                                        |
+| `DefaultTimeZoneProvider`   | always, reads `security.token_storage` when present |                                        |
+| `AppCalendar`               | always (reads `clock`)                              |                                        |
+| `DateFormatter`             | always                                              |                                        |
+| `TimeExtension`             | Twig is installed                                   | `twig.extension`                       |
+| `DateTimeTypeExtension`     | `symfony/form` is installed                         | `form.type_extension`                  |
+| `AppDayType`                | `symfony/form` is installed                         | `form.type`                            |
+| `TimeZoneFieldConfigurator` | EasyAdmin is installed                              | `ea.field_configurator` (priority 100) |
 
-The classes live under `Silarhi\TimeBundle\`: `Zone\TimeZones`, `Zone\UserTimeZoneProviderInterface`,
+`UserTimeZoneProviderInterface` is an autowiring alias of the provider: `DefaultTimeZoneProvider`, or the service of
+[`user_timezone_provider`](/reference/configuration/).
+
+The classes live under `Silarhi\TimeBundle\`: `Zone\TimeZones`, `Zone\UserTimeZoneAwareInterface`, `Zone\UserTimeZoneProviderInterface`,
+`Zone\DefaultTimeZoneProvider`, `EasyAdmin\TimeZoneFieldConfigurator`,
 `Calendar\AppCalendar`, `Format\DateFormatter`, `Twig\TimeExtension`, `Form\Extension\DateTimeTypeExtension`,
 `Form\Type\AppDayType`, `Doctrine\Migration\TimeZoneShift` (static, for migrations) and
 `Exception\TimeZoneShiftException`.

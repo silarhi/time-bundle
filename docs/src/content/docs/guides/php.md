@@ -17,6 +17,7 @@ use Silarhi\TimeBundle\Zone\TimeZones;
 $this->timeZones->system();  // UTC
 $this->timeZones->app();     // the app_timezone
 $this->timeZones->forUser(); // the zone of the person reading, else the app zone
+$this->timeZones->forUser($recipient); // the zone of a given user
 ```
 
 `TimeZones::SYSTEM` is the constant of the system zone, for an attribute or a configuration file.
@@ -55,16 +56,16 @@ $this->addFlash('success', sprintf('Votre essai continue jusqu\'au %s.', $this->
 $filename = sprintf('export_%s.csv', $this->dateFormatter->userDateTime($this->clock->now(), 'y-MM-dd_HHmmss'));
 ```
 
-| Method           | Zone                 | Default format |
-| ---------------- | -------------------- | -------------- |
-| `appDate()`      | app                  | `date`         |
-| `appDateTime()`  | app                  | `date_time`    |
-| `appTime()`      | app                  | `time`         |
-| `userDate()`     | user                 | `date`         |
-| `userDateTime()` | user                 | `date_time`    |
-| `userTime()`     | user                 | `time`         |
-| `calendarDate()` | the date's own: none | `date`         |
-| `isoDateTime()`  | UTC, RFC 3339        |                |
+| Method           | Zone                   | Default format |
+| ---------------- | ---------------------- | -------------- |
+| `appDate()`      | app                    | `date`         |
+| `appDateTime()`  | app                    | `date_time`    |
+| `appTime()`      | app                    | `time`         |
+| `userDate()`     | user, or `user:` given | `date`         |
+| `userDateTime()` | user, or `user:` given | `date_time`    |
+| `userTime()`     | user, or `user:` given | `time`         |
+| `calendarDate()` | the date's own: none   | `date`         |
+| `isoDateTime()`  | UTC, RFC 3339          |                |
 
 ## Now
 

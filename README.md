@@ -40,7 +40,10 @@
 - **The day of the app**: `AppCalendar::today()`, `dayOf()`, `startOfDay()` and `endOfDay()`, right between midnight
   and 2 am and on the days the clocks change
 - **Forms**: every `DateTimeType` in the user zone, `AppDayType` for an instant typed as a day
-- **A user zone when you need one**: a `UserTimeZoneProviderInterface` service, the app zone until then
+- **The zone of each user**: `UserTimeZoneAwareInterface` on your user entity, read from the security token, or given
+  to a filter for an email (`user: recipient`); the app zone until then
+- **EasyAdmin**: every date field in the zone of its kind, from the Doctrine type of its property, with no timezone to
+  set field by field
 - **UTC storage, when you move**: opt-in UTC types, PHP zone and serializer, and `TimeZoneShift` for the migration of
   the stored dates (PostgreSQL, MySQL, MariaDB)
 - **Light**: `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed
@@ -50,7 +53,8 @@
 - PHP 8.2+ with `ext-intl`
 - Symfony 6.4, 7.x or 8.x: the bundle class is optional, see
   [without the bundle](https://time-bundle.silarhi.dev/getting-started/installation/#without-the-bundle)
-- Optional: Twig 3, `symfony/form`, `symfony/serializer`, DoctrineBundle (DBAL 4.5+ for the UTC types)
+- Optional: Twig 3, `symfony/form`, `symfony/serializer`, DoctrineBundle (DBAL 4.5+ for the UTC types),
+  `symfony/security-core`, EasyAdmin 4.10+ or 5
 
 ## Installation
 
@@ -85,7 +89,7 @@ Everything else is on **[time-bundle.silarhi.dev](https://time-bundle.silarhi.de
 
 - [Installation](https://time-bundle.silarhi.dev/getting-started/installation/) and [the kinds of dates](https://time-bundle.silarhi.dev/getting-started/kinds-of-dates/)
 - [Twig](https://time-bundle.silarhi.dev/guides/twig/), [PHP](https://time-bundle.silarhi.dev/guides/php/) and [forms](https://time-bundle.silarhi.dev/guides/forms/) (EasyAdmin included)
-- [A user time zone](https://time-bundle.silarhi.dev/guides/user-time-zone/)
+- [A user time zone](https://time-bundle.silarhi.dev/guides/user-time-zone/), [EasyAdmin](https://time-bundle.silarhi.dev/guides/forms/#easyadmin)
 - [Moving to UTC storage](https://time-bundle.silarhi.dev/guides/utc-storage/), [keeping it consistent](https://time-bundle.silarhi.dev/guides/consistency/)
 - Reference: [configuration](https://time-bundle.silarhi.dev/reference/configuration/), [Twig](https://time-bundle.silarhi.dev/reference/twig/), [services](https://time-bundle.silarhi.dev/reference/services/)
 

@@ -18,7 +18,8 @@ silarhi_time:
     formats:
         seconds: 'dd/MM/y HH:mm:ss'
 
-    # The id of a UserTimeZoneProviderInterface service: without it, a person reads in the app zone
+    # The id of a UserTimeZoneProviderInterface service. By default, DefaultTimeZoneProvider: the zone of the
+    # logged-in user when it implements UserTimeZoneAwareInterface
     user_timezone_provider: null
 
     # PHP's zone is UTC when the kernel boots, whatever the php.ini

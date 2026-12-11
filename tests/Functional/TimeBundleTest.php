@@ -31,9 +31,11 @@ use PHPUnit\Framework\TestCase;
 use function restore_exception_handler;
 use function set_exception_handler;
 
+use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneProvider;
 use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
+use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\ErrorHandler\ErrorHandler;
@@ -84,6 +86,20 @@ final class TimeBundleTest extends TestCase
         self::assertInstanceOf(Environment::class, $twig);
 
         self::assertSame('11/12/2026 10:30:15', $twig->createTemplate("{{ d|user_format_datetime('seconds') }}")->render(['d' => new DateTimeImmutable('2026-12-11 09:30:15 UTC')]));
+    }
+
+    public function testTheDefaultProviderReadsTheUser(): void
+    {
+        $zones = $this->boot(['app_timezone' => 'Europe/Paris'])->get('test.time_zones');
+        self::assertInstanceOf(TimeZones::class, $zones);
+
+        self::assertSame('Europe/Berlin', $zones->forUser(new User('Europe/Berlin'))->getName());
+        self::assertSame('Europe/Paris', $zones->forUser()->getName());
+    }
+
+    public function testTheEasyAdminFieldsGetTheirZone(): void
+    {
+        self::assertInstanceOf(TimeZoneFieldConfigurator::class, $this->boot(['app_timezone' => 'Europe/Paris'])->get('test.time_zone_field_configurator'));
     }
 
     public function testAProviderGivesTheUserZone(): void

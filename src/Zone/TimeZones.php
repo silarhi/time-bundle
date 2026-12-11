@@ -17,7 +17,8 @@ use DateTimeZone;
 
 /**
  * The only place that names a zone. System: storage, logs, what a machine reads. App: the rules of the app (a day, a
- * period, a deadline, a cron). User: what a person reads, the app zone until a provider knows better.
+ * period, a deadline, a cron). User: what a person reads, the zone of a UserTimeZoneAwareInterface user, else the app
+ * zone.
  */
 final readonly class TimeZones
 {
@@ -25,7 +26,7 @@ final readonly class TimeZones
 
     public function __construct(
         private string $appTimeZone,
-        private ?UserTimeZoneProviderInterface $userTimeZoneProvider = null,
+        private UserTimeZoneProviderInterface $userTimeZoneProvider = new DefaultTimeZoneProvider(),
     ) {
     }
 
@@ -39,8 +40,13 @@ final readonly class TimeZones
         return new DateTimeZone($this->appTimeZone);
     }
 
-    public function forUser(): DateTimeZone
+    /**
+     * The zone $user reads in, else the reader of the current request; the app zone when the provider does not know.
+     */
+    public function forUser(?UserTimeZoneAwareInterface $user = null): DateTimeZone
     {
-        return $this->userTimeZoneProvider?->getTimeZone() ?? $this->app();
+        $zone = $user instanceof UserTimeZoneAwareInterface ? $this->userTimeZoneProvider->getTimeZoneForUser($user) : $this->userTimeZoneProvider->getTimeZone();
+
+        return $zone ?? $this->app();
     }
 }

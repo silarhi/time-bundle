@@ -1,24 +1,71 @@
 ---
 title: User time zone
-description: Show the dates of a person in their own zone with a UserTimeZoneProviderInterface service.
+description: Show the dates of a person in their own zone, from their user entity or a provider of your own, in pages and in emails.
 sidebar:
     order: 4
 ---
 
-Until the app knows better, a person reads in the app zone. A `UserTimeZoneProviderInterface` service gives the zone
-of the person reading: a preference of theirs, of their organization, of their site. It returns `null` when it does
-not know, and the app zone applies.
+A person reads in the app zone until the app knows theirs. The `user_*` filters, the `DateFormatter::user*()` methods,
+every `DateTimeType` and the EasyAdmin date-time fields follow it. The `app_*` ones do not: a trial that ends on the
+15th in Paris ends on the 15th for everyone.
+
+## From the user entity
+
+Implement `UserTimeZoneAwareInterface` on your user: the bundle's `DefaultTimeZoneProvider` reads the logged-in user
+from the security token and shows their dates in their zone.
 
 ```php
-// src/Time/UserTimeZoneProvider.php
+// src/Entity/User.php
+use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
+
+class User implements UserInterface, UserTimeZoneAwareInterface
+{
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $timeZone = null;
+
+    public function getTimeZone(): ?string
+    {
+        return $this->timeZone; // "Europe/Berlin", or null for the app zone
+    }
+}
+```
+
+`null`, or an identifier PHP does not know, falls back on the app zone. A form can offer the zones with Symfony's
+`TimezoneType`.
+
+## In an email
+
+An email is rendered without the request of its recipient: give the user to read for.
+
+```twig
+{{ invoice.paidAt|user_format_datetime(user: recipient) }}
+```
+
+```php
+$this->dateFormatter->userDateTime($invoice->getPaidAt(), user: $recipient);
+$this->timeZones->forUser($recipient); // the DateTimeZone itself
+```
+
+Without `user`, the zone is the one of the reader of the current request: in a command or a Messenger handler, there
+is none, and the app zone applies.
+
+## A provider of your own
+
+When the zone lives elsewhere (the organization of the user, a site, a header the front end sends), write a
+`UserTimeZoneProviderInterface` service: `getTimeZone()` for the reader of the request, `getTimeZoneForUser()` for a
+given user. Each returns `null` when it does not know.
+
+```php
+// src/Time/OrganizationTimeZoneProvider.php
 namespace App\Time;
 
 use App\Entity\User;
 use DateTimeZone;
+use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
 use Silarhi\TimeBundle\Zone\UserTimeZoneProviderInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 
-final class UserTimeZoneProvider implements UserTimeZoneProviderInterface
+final class OrganizationTimeZoneProvider implements UserTimeZoneProviderInterface
 {
     public function __construct(
         private readonly Security $security,
@@ -29,7 +76,14 @@ final class UserTimeZoneProvider implements UserTimeZoneProviderInterface
     {
         $user = $this->security->getUser();
 
-        return $user instanceof User && null !== $user->getTimeZone() ? new DateTimeZone($user->getTimeZone()) : null;
+        return $user instanceof UserTimeZoneAwareInterface ? $this->getTimeZoneForUser($user) : null;
+    }
+
+    public function getTimeZoneForUser(UserTimeZoneAwareInterface $user): ?DateTimeZone
+    {
+        $zone = $user instanceof User ? $user->getOrganization()?->getTimeZone() ?? $user->getTimeZone() : $user->getTimeZone();
+
+        return null !== $zone ? new DateTimeZone($zone) : null;
     }
 }
 ```
@@ -38,14 +92,7 @@ final class UserTimeZoneProvider implements UserTimeZoneProviderInterface
 # config/packages/silarhi_time.yaml
 silarhi_time:
     app_timezone: Europe/Paris
-    user_timezone_provider: App\Time\UserTimeZoneProvider
+    user_timezone_provider: App\Time\OrganizationTimeZoneProvider
 ```
 
-The `user_*` filters, the `DateFormatter::user*()` methods and every `DateTimeType` follow it. The `app_*` ones do not:
-a trial that ends on the 15th in Paris ends on the 15th for everyone.
-
-## Emails and commands
-
-An email or a command has no user in the security token. A provider that reads one returns `null` there, and the app
-zone applies; to write an email in its recipient's zone, format its dates before rendering it, or keep the recipient
-in a service the provider reads.
+The provider is also the `UserTimeZoneProviderInterface` autowiring alias, so a service can decorate it.

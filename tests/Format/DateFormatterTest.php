@@ -17,6 +17,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Format\DateFormatter;
+use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
 
 final class DateFormatterTest extends TestCase
@@ -33,6 +34,17 @@ final class DateFormatterTest extends TestCase
         self::assertSame('12/12/2026', $formatter->userDate($instant));
         self::assertSame('12/12/2026 00:30', $formatter->userDateTime($instant));
         self::assertSame('00:30', $formatter->userTime($instant));
+    }
+
+    public function testAUserGivenReadsInTheirZone(): void
+    {
+        $instant = new DateTimeImmutable('2026-12-11 23:30:00 UTC');
+        $user = new User('America/New_York');
+
+        self::assertSame('11/12/2026', $this->formatter()->userDate($instant, user: $user));
+        self::assertSame('11/12/2026 18:30', $this->formatter()->userDateTime($instant, user: $user));
+        self::assertSame('18:30', $this->formatter()->userTime($instant, user: $user));
+        self::assertSame('12/12/2026', $this->formatter()->appDate($instant));
     }
 
     public function testTheDstChangesMoveTheHour(): void

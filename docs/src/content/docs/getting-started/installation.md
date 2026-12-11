@@ -11,7 +11,9 @@ sidebar:
 - Symfony 6.4, 7.x or 8.x; without a kernel, `TimeZones`, `AppCalendar` and `DateFormatter` need nothing but
   `psr/clock`: see [without the bundle](#without-the-bundle)
 - Optional: Twig 3 for the [filters](/guides/twig/), `symfony/form` for the [form types](/guides/forms/),
-  `symfony/serializer` and DoctrineBundle for [UTC storage](/guides/utc-storage/) (DBAL 4.5+ for the UTC types)
+  `symfony/serializer` and DoctrineBundle for [UTC storage](/guides/utc-storage/) (DBAL 4.5+ for the UTC types),
+  `symfony/security-core` for [the zone of the logged-in user](/guides/user-time-zone/), EasyAdmin 4.10+ or 5 for
+  [its date fields](/guides/forms/#easyadmin)
 
 ## Installation
 
