@@ -65,6 +65,7 @@ $filename = sprintf('export_%s.csv', $this->dateFormatter->userDateTime($this->c
 | `userDateTime()`, `userDateTimeFor()` | the reader, a given user | `date_time`    |
 | `userTime()`, `userTimeFor()`         | the reader, a given user | `time`         |
 | `calendarDate()`                      | the date's own: none     | `date`         |
+| `isoDate()`                           | the date's own: none     | `Y-m-d`        |
 | `isoDateTime()`                       | UTC, RFC 3339            |                |
 
 ## Now

@@ -17,7 +17,8 @@
 - PHPStan: `extension.neon`, registered by phpstan/extension-installer, its rules off until `silarhiTime.allRules` (or
   `clock`, `zoneName`, `intlZone`): they refuse a date read from the system clock (`silarhiTime.clock`), a zone named in the
   code (`silarhiTime.zoneName`) and an `IntlDateFormatter` without a zone (`silarhiTime.intlZone`)
-- Twig: `app_format_*`, `user_format_*`, `calendar_format_date`, `iso_datetime` and `app_today()`
+- Twig: `app_format_*`, `user_format_*`, `calendar_format_date`, `iso_date`, `iso_datetime` and `app_today()`;
+  `DateFormatter::isoDate()`, a calendar value for a machine (`2026-12-11`), never converted
 - Forms: the user zone of every `DateTimeType`, `AppDayType`
 - Opt-in UTC storage: `system_timezone`, `doctrine_utc_types` and `serializer_utc`
 - `TimeZoneShift`: the SQL of the migration of the stored dates, PostgreSQL, MySQL and MariaDB

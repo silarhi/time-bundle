@@ -85,6 +85,13 @@ final class DateFormatterTest extends TestCase
         self::assertSame('2026-12-11T09:30:00Z', $this->formatter()->isoDateTime(new DateTimeImmutable('2026-12-11 10:30:00', new DateTimeZone('Europe/Paris'))));
     }
 
+    public function testAMachineReadsADayAsItIs(): void
+    {
+        // A calendar value of another zone keeps its day; an instant gives the day of its own zone
+        self::assertSame('2026-12-11', $this->formatter()->isoDate(new DateTimeImmutable('2026-12-11', new DateTimeZone('Pacific/Kiritimati'))));
+        self::assertSame('2026-12-11', $this->formatter()->isoDate(new DateTimeImmutable('2026-12-11 23:30:00 UTC')));
+    }
+
     private function formatter(string $locale = 'fr'): DateFormatter
     {
         return new DateFormatter(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), $locale);

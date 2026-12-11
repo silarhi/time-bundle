@@ -28,7 +28,7 @@ use Twig\TwigFunction;
 
 /**
  * The dates of the templates, by kind: app_* for what a rule of the app dates, user_* for when something happened,
- * calendar_format_date for a day without time, iso_datetime for a machine. A template names no zone, and in the usual
+ * calendar_format_date for a day without time, iso_date and iso_datetime for a machine. A template names no zone, and in the usual
  * case no format; a user_* filter takes the user to read for (`user: recipient`, in an email). A string is a date as
  * PHP reads it (a day "2026-12-11", an ATOM date of a JSON column), an int a Unix timestamp in UTC (a day of a YAML
  * file); null gives an empty string.
@@ -52,6 +52,7 @@ final class TimeExtension extends AbstractExtension
             new TwigFilter('user_format_datetime', $this->userFormatDatetime(...)),
             new TwigFilter('user_format_time', $this->userFormatTime(...)),
             new TwigFilter('calendar_format_date', $this->calendarFormatDate(...)),
+            new TwigFilter('iso_date', $this->isoDate(...)),
             new TwigFilter('iso_datetime', $this->isoDatetime(...)),
         ];
     }
@@ -97,6 +98,11 @@ final class TimeExtension extends AbstractExtension
     public function calendarFormatDate(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE): string
     {
         return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->calendarDate($date, $format) : '';
+    }
+
+    public function isoDate(DateTimeInterface|string|int|null $date): string
+    {
+        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->isoDate($date) : '';
     }
 
     public function isoDatetime(DateTimeInterface|string|int|null $date): string

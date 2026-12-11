@@ -105,6 +105,12 @@ final readonly class DateFormatter
         return $this->format($date, $date->getTimezone(), $format);
     }
 
+    /** A day without time for a machine, never converted: "2026-12-11", for a datetime attribute or a payload */
+    public function isoDate(DateTimeInterface $date): string
+    {
+        return $date->format('Y-m-d');
+    }
+
     /** RFC 3339 in UTC, for a machine: "2026-12-11T09:30:00Z" */
     public function isoDateTime(DateTimeInterface $date): string
     {

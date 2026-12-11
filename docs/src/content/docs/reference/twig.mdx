@@ -14,10 +14,11 @@ sidebar:
 | `user_format_datetime` | user             | `date_time`    |
 | `user_format_time`     | user             | `time`         |
 | `calendar_format_date` | none, the date's | `date`         |
+| `iso_date`             | none, the date's | `Y-m-d`        |
 | `iso_datetime`         | UTC, RFC 3339    |                |
 
 The `user_*` filters also take the user to read for, `user: recipient`, in an email
-([User time zone](/guides/user-time-zone/#in-an-email)). Every filter but `iso_datetime` takes a format: a name of the configuration or an ICU pattern. Each takes a
+([User time zone](/guides/user-time-zone/#in-an-email)). Every filter but `iso_date` and `iso_datetime` takes a format: a name of the configuration or an ICU pattern. Each takes a
 `DateTimeInterface`, a string PHP reads, an int (a Unix timestamp) or `null` (an empty string).
 
 | Function      | Gives                                            |
