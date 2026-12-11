@@ -52,7 +52,7 @@
         "symfony/serializer": "^6.4 || ^7.0 || ^8.0",
         "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
         "symfony/yaml": "^6.4 || ^7.0 || ^8.0",
-        "twig/twig": "^3.0"
+        "twig/twig": "^3.31.1"
     },
     "conflict": {
         "doctrine/dbal": "<3.6",
