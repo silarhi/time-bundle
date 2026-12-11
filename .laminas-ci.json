@@ -31,7 +31,7 @@
             "job": {
                 "php": "@lowest",
                 "dependencies": "latest",
-                "command": "composer remove --dev --no-interaction symfony/framework-bundle symfony/twig-bundle doctrine/doctrine-bundle symfony/config symfony/dependency-injection symfony/http-kernel && ! composer show symfony/http-kernel 2>/dev/null && vendor/bin/phpunit --testsuite unit --no-coverage"
+                "command": "composer remove --dev --no-interaction symfony/framework-bundle symfony/twig-bundle doctrine/doctrine-bundle symfony/config symfony/dependency-injection symfony/http-kernel && ! composer show symfony/http-kernel 2>/dev/null && vendor/bin/phpunit --testsuite unit --exclude-group bundle --no-coverage"
             }
         },
         {
