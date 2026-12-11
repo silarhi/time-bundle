@@ -1,0 +1,87 @@
+{
+    "name": "silarhi/time-bundle",
+    "description": "Time zones for Symfony apps: UTC for storage and machines, one app zone for the rules, a user zone for display, calendar dates never converted. Twig filters, form types, a Doctrine migration helper and opt-in UTC storage.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony",
+        "symfony-bundle",
+        "timezone",
+        "date",
+        "intl",
+        "twig",
+        "doctrine"
+    ],
+    "authors": [
+        {
+            "name": "Guillaume Sainthillier",
+            "email": "guillaume@silarhi.fr"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/silarhi/time-bundle/issues",
+        "source": "https://github.com/silarhi/time-bundle"
+    },
+    "require": {
+        "php": ">=8.4",
+        "ext-intl": "*",
+        "symfony/clock": "^7.4 || ^8.0",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "doctrine/dbal": "^4.3",
+        "doctrine/doctrine-bundle": "^2.15 || ^3.0",
+        "ergebnis/composer-normalize": "^2.59.0",
+        "friendsofphp/php-cs-fixer": "^3.95.33",
+        "phpstan/extension-installer": "^1.4.4",
+        "phpstan/phpstan": "^2.3.7",
+        "phpstan/phpstan-phpunit": "^2.1.7",
+        "phpstan/phpstan-strict-rules": "^2.1.3",
+        "phpstan/phpstan-symfony": "^2.1.3",
+        "phpunit/phpunit": "^12.5.38 || ^13.4.1",
+        "rector/rector": "^2.9.2",
+        "symfony/form": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/serializer": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "symfony/yaml": "^7.4 || ^8.0",
+        "twig/twig": "^3.21"
+    },
+    "conflict": {
+        "doctrine/dbal": "<4.3",
+        "symfony/form": "<7.4",
+        "twig/twig": "<3.21"
+    },
+    "suggest": {
+        "doctrine/dbal": "TimeZoneShift: the SQL that moves stored instants from one zone to another (PostgreSQL, MySQL, MariaDB)",
+        "doctrine/doctrine-bundle": "doctrine.utc_types: datetime and datetime_immutable stored in UTC",
+        "symfony/form": "A date-time field shown in the user zone, AppDayType for an instant typed as a day",
+        "symfony/serializer": "serializer.utc: dates written in RFC 3339, in UTC",
+        "twig/twig": "app_format_*, user_format_*, calendar_format_date, iso_datetime and app_today()"
+    },
+    "autoload": {
+        "psr-4": {
+            "Silarhi\\TimeBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Silarhi\\TimeBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "ergebnis/composer-normalize": true,
+            "phpstan/extension-installer": true
+        },
+        "preferred-install": {
+            "*": "dist"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

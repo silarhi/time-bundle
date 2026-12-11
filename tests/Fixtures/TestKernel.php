@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Time Bundle package.
+ *
+ * (c) SILARHI <dev@silarhi.fr>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace Silarhi\TimeBundle\Tests\Fixtures;
+
+use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+
+use function md5;
+
+use Override;
+
+use function serialize;
+
+use Silarhi\TimeBundle\TimeBundle;
+use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
+use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\HttpKernel\Kernel;
+
+use function sys_get_temp_dir;
+
+final class TestKernel extends Kernel
+{
+    use MicroKernelTrait;
+
+    /**
+     * @param array<string, mixed> $timeConfig
+     */
+    public function __construct(
+        private readonly array $timeConfig = ['app_timezone' => 'Europe/Paris'],
+    ) {
+        parent::__construct('test', true);
+    }
+
+    #[Override]
+    public function registerBundles(): iterable
+    {
+        yield new FrameworkBundle();
+        yield new TwigBundle();
+        yield new DoctrineBundle();
+        yield new TimeBundle();
+    }
+
+    #[Override]
+    public function getCacheDir(): string
+    {
+        return sys_get_temp_dir() . '/silarhi-time-bundle/' . md5(serialize($this->timeConfig)) . '/cache';
+    }
+
+    #[Override]
+    public function getLogDir(): string
+    {
+        return sys_get_temp_dir() . '/silarhi-time-bundle/logs';
+    }
+
+    #[Override]
+    public function registerContainerConfiguration(LoaderInterface $loader): void
+    {
+        $loader->load(function (ContainerBuilder $container): void {
+            $container->loadFromExtension('framework', [
+                'test' => true,
+                'secret' => 'test',
+                'http_method_override' => false,
+                'form' => ['enabled' => true, 'csrf_protection' => false],
+                'csrf_protection' => false,
+                'serializer' => ['enabled' => true],
+                'default_locale' => 'fr',
+            ]);
+            $container->loadFromExtension('twig', ['strict_variables' => true]);
+            $container->loadFromExtension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
+            $container->loadFromExtension('silarhi_time', $this->timeConfig);
+            // read by TimeBundleTest, unused otherwise: the compiler would remove them
+            $container->setAlias('test.form_factory', 'form.factory')->setPublic(true);
+            $container->setAlias('test.serializer', 'serializer')->setPublic(true);
+        });
+    }
+}

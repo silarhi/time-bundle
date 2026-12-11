@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Time Bundle package.
+ *
+ * (c) SILARHI <dev@silarhi.fr>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace Silarhi\TimeBundle\Tests\Functional;
+
+use function date_default_timezone_get;
+use function date_default_timezone_set;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Types\DateTimeUtcImmutableType;
+use Doctrine\DBAL\Types\DateTimeUtcType;
+use Override;
+use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\Form\Type\AppDayType;
+use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
+use Silarhi\TimeBundle\Zone\TimeZones;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
+
+use function sys_get_temp_dir;
+
+use Twig\Environment;
+
+final class TimeBundleTest extends TestCase
+{
+    #[Override]
+    protected function setUp(): void
+    {
+        new Filesystem()->remove(sys_get_temp_dir() . '/silarhi-time-bundle');
+    }
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        date_default_timezone_set('UTC');
+    }
+
+    public function testTheDefaultsChangeNothingStored(): void
+    {
+        date_default_timezone_set('Europe/Paris');
+        $container = $this->boot(['app_timezone' => 'Europe/Paris']);
+
+        self::assertSame('Europe/Paris', date_default_timezone_get());
+        self::assertArrayNotHasKey('datetime_immutable', $this->doctrineTypes($container));
+        self::assertSame('2026-12-11T10:30:00+01:00', $this->serialize($container, new DateTimeImmutable('2026-12-11 10:30:00')));
+    }
+
+    public function testTheTemplatesReadTheFilters(): void
+    {
+        $twig = $this->boot(['app_timezone' => 'Europe/Paris', 'formats' => ['seconds' => 'dd/MM/y HH:mm:ss']])->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        self::assertSame('11/12/2026 10:30:15', $twig->createTemplate("{{ d|user_format_datetime('seconds') }}")->render(['d' => new DateTimeImmutable('2026-12-11 09:30:15 UTC')]));
+    }
+
+    public function testTheForms(): void
+    {
+        $forms = $this->boot(['app_timezone' => 'Europe/Paris'])->get('test.form_factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $forms);
+
+        $dateTime = $forms->create(DateTimeType::class, null, ['widget' => 'single_text', 'input' => 'datetime_immutable']);
+        $dateTime->submit('2026-12-11T10:30');
+        self::assertSame('Europe/Paris', $dateTime->getConfig()->getOption('view_timezone'));
+        self::assertEquals(new DateTimeImmutable('2026-12-11 09:30:00 UTC'), $dateTime->getData());
+
+        $day = $forms->create(AppDayType::class);
+        $day->submit('2027-01-15');
+        self::assertEquals(new DateTimeImmutable('2027-01-15', new DateTimeZone('Europe/Paris')), $day->getData());
+        self::assertSame('2027-01-15', $forms->create(AppDayType::class, $day->getData())->createView()->vars['value']);
+    }
+
+    public function testTheSwitchesTurnOnUtcStorage(): void
+    {
+        date_default_timezone_set('Europe/Paris');
+        $container = $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => true, 'doctrine_utc_types' => true, 'serializer_utc' => true]);
+
+        self::assertSame(TimeZones::SYSTEM, date_default_timezone_get());
+        self::assertSame(['class' => DateTimeUtcImmutableType::class], $this->doctrineTypes($container)['datetime_immutable']);
+        self::assertSame(['class' => DateTimeUtcType::class], $this->doctrineTypes($container)['datetime']);
+        self::assertSame('2026-12-11T09:30:00Z', $this->serialize($container, new DateTimeImmutable('2026-12-11 10:30:00', new DateTimeZone('Europe/Paris'))));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function boot(array $config): ContainerInterface
+    {
+        $kernel = new TestKernel($config);
+        $kernel->boot();
+
+        $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+
+        return $container;
+    }
+
+    /** @return array<mixed> */
+    private function doctrineTypes(ContainerInterface $container): array
+    {
+        $types = $container->getParameter('doctrine.dbal.connection_factory.types');
+        self::assertIsArray($types);
+
+        return $types;
+    }
+
+    private function serialize(ContainerInterface $container, DateTimeImmutable $date): mixed
+    {
+        $serializer = $container->get('test.serializer');
+        self::assertInstanceOf(NormalizerInterface::class, $serializer);
+
+        return $serializer->normalize($date);
+    }
+}
