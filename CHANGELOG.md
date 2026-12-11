@@ -12,6 +12,8 @@
 - A zone PHP does not know fails loudly: `InvalidTimeZoneException`, from the app zone, a user's zone or a migration;
   a `user_timezone_resolver` that does not exist or is not a resolver stops the container from building
 - EasyAdmin: `TimeZoneFieldConfigurator` sets the zone of every date field from the Doctrine type of its property
+- PHPUnit: `TimeZoneExtension` (PHP's zone for a run) and `#[WithTimeZone]` (for a test), `UserTimeZoneSensitiveTrait`
+  (`mockUserTimeZone()` in kernel tests), `DateAssertionsTrait` (`assertSameInstant()`, `assertCalendarDate()`)
 - Twig: `app_format_*`, `user_format_*`, `calendar_format_date`, `iso_datetime` and `app_today()`
 - Forms: the user zone of every `DateTimeType`, `AppDayType`
 - Opt-in UTC storage: `system_timezone`, `doctrine_utc_types` and `serializer_utc`

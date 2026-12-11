@@ -39,10 +39,10 @@ final class TestKernel extends Kernel
     use MicroKernelTrait;
 
     /**
-     * @param array<string, mixed> $timeConfig
+     * @param array<string, mixed>|null $timeConfig null: without the Time Bundle
      */
     public function __construct(
-        private readonly array $timeConfig = ['app_timezone' => 'Europe/Paris'],
+        private readonly ?array $timeConfig = ['app_timezone' => 'Europe/Paris'],
     ) {
         parent::__construct('test', false);
     }
@@ -53,7 +53,9 @@ final class TestKernel extends Kernel
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new DoctrineBundle();
-        yield new TimeBundle();
+        if (null !== $this->timeConfig) {
+            yield new TimeBundle();
+        }
     }
 
     #[Override]
@@ -83,12 +85,16 @@ final class TestKernel extends Kernel
             ]);
             $container->loadFromExtension('twig', ['strict_variables' => true]);
             $container->loadFromExtension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
-            $container->loadFromExtension('silarhi_time', $this->timeConfig);
-            $container->register(NewYorkTimeZoneResolver::class);
-            $container->register('not_a_resolver', stdClass::class);
             // read by TimeBundleTest, unused otherwise: the compiler would remove them
             $container->setAlias('test.form_factory', 'form.factory')->setPublic(true);
             $container->setAlias('test.serializer', 'serializer')->setPublic(true);
+            if (null === $this->timeConfig) {
+                return;
+            }
+
+            $container->loadFromExtension('silarhi_time', $this->timeConfig);
+            $container->register(NewYorkTimeZoneResolver::class);
+            $container->register('not_a_resolver', stdClass::class);
             $container->setAlias('test.time_zones', TimeZones::class)->setPublic(true);
             $container->setAlias('test.time_zone_field_configurator', TimeZoneFieldConfigurator::class)->setPublic(true);
         });

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Run by TimeZoneExtensionTest -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="../../../vendor/autoload.php"
+         cacheResult="false"
+         executionOrder="default"
+>
+    <testsuites>
+        <testsuite name="fixtures">
+            <file>ZonesTest.php</file>
+            <file>RunTest.php</file>
+        </testsuite>
+    </testsuites>
+
+    <extensions>
+        <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
+            <parameter name="timezone" value="Pacific/Kiritimati"/>
+        </bootstrap>
+    </extensions>
+</phpunit>
