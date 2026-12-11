@@ -18,7 +18,7 @@ use RuntimeException;
 
 use function sprintf;
 
-final class TimeZoneShiftException extends RuntimeException
+final class TimeZoneShiftException extends RuntimeException implements ExceptionInterface
 {
     public static function unsupportedPlatform(AbstractPlatform $platform): self
     {

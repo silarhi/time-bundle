@@ -33,7 +33,7 @@ Both read an instant. Pick by who decided the date:
 - **user**: something happened then. A document was created, a key was last used, a webhook was sent.
 
 Until the app knows the zone of the person reading, both give the same result. They part the day a
-[user time zone provider](/guides/user-time-zone/) does.
+[user time zone resolver](/guides/user-time-zone/) does.
 
 ## The day of the app
 

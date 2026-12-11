@@ -16,7 +16,8 @@ sidebar:
 | `calendar_format_date` | none, the date's | `date`         |
 | `iso_datetime`         | UTC, RFC 3339    |                |
 
-Every filter but `iso_datetime` takes a format: a name of the configuration or an ICU pattern. Each takes a
+The `user_*` filters also take the user to read for, `user: recipient`, in an email
+([User time zone](/guides/user-time-zone/#in-an-email)). Every filter but `iso_datetime` takes a format: a name of the configuration or an ICU pattern. Each takes a
 `DateTimeInterface`, a string PHP reads, an int (a Unix timestamp) or `null` (an empty string).
 
 | Function      | Gives                                            |

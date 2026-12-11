@@ -17,7 +17,9 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Format\DateFormatter;
+use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 
 final class DateFormatterTest extends TestCase
 {
@@ -33,6 +35,17 @@ final class DateFormatterTest extends TestCase
         self::assertSame('12/12/2026', $formatter->userDate($instant));
         self::assertSame('12/12/2026 00:30', $formatter->userDateTime($instant));
         self::assertSame('00:30', $formatter->userTime($instant));
+    }
+
+    public function testAUserGivenReadsInTheirZone(): void
+    {
+        $instant = new DateTimeImmutable('2026-12-11 23:30:00 UTC');
+        $user = new User('America/New_York');
+
+        self::assertSame('11/12/2026', $this->formatter()->userDateFor($instant, $user));
+        self::assertSame('11/12/2026 18:30', $this->formatter()->userDateTimeFor($instant, $user));
+        self::assertSame('18:30', $this->formatter()->userTimeFor($instant, $user));
+        self::assertSame('12/12/2026', $this->formatter()->appDate($instant));
     }
 
     public function testTheDstChangesMoveTheHour(): void
@@ -60,7 +73,7 @@ final class DateFormatterTest extends TestCase
 
     public function testAFormatIsANameOrAPattern(): void
     {
-        $formatter = new DateFormatter(new TimeZones('Europe/Paris'), 'fr', ['seconds' => 'dd/MM/y HH:mm:ss']);
+        $formatter = new DateFormatter(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), 'fr', ['seconds' => 'dd/MM/y HH:mm:ss']);
         $instant = new DateTimeImmutable('2026-12-11 09:30:15 UTC');
 
         self::assertSame('11/12/2026 10:30:15', $formatter->userDateTime($instant, 'seconds'));
@@ -74,6 +87,6 @@ final class DateFormatterTest extends TestCase
 
     private function formatter(string $locale = 'fr'): DateFormatter
     {
-        return new DateFormatter(new TimeZones('Europe/Paris'), $locale);
+        return new DateFormatter(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), $locale);
     }
 }

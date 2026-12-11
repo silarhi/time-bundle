@@ -13,46 +13,53 @@ declare(strict_types=1);
 
 namespace Silarhi\TimeBundle\Tests\Zone;
 
-use DateTimeZone;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\Exception\InvalidTimeZoneException;
+use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
+use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
-use Silarhi\TimeBundle\Zone\UserTimeZoneProviderInterface;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 
 final class TimeZonesTest extends TestCase
 {
     public function testAPersonReadsInTheAppZoneByDefault(): void
     {
-        $zones = new TimeZones('Europe/Paris');
+        $zones = new TimeZones('Europe/Paris', new UserTimeZoneResolver(null));
 
         self::assertSame('UTC', $zones->system()->getName());
         self::assertSame('Europe/Paris', $zones->app()->getName());
-        self::assertSame('Europe/Paris', $zones->forUser()->getName());
+        self::assertSame('Europe/Paris', $zones->user()->getName());
     }
 
-    public function testAProviderGivesTheZoneOfThePersonReading(): void
+    public function testAUserReadsInTheirOwnZone(): void
     {
-        $zones = new TimeZones('Europe/Paris', $this->provider(new DateTimeZone('Europe/Berlin')));
+        $zones = new TimeZones('Europe/Paris', new UserTimeZoneResolver(null));
 
-        self::assertSame('Europe/Berlin', $zones->forUser()->getName());
+        self::assertSame('Europe/Berlin', $zones->forUser(new User('Europe/Berlin'))->getName());
+        self::assertSame('Europe/Paris', $zones->forUser(new User(null))->getName());
+    }
+
+    public function testAnUnknownAppZoneFailsLoudly(): void
+    {
+        $this->expectException(InvalidTimeZoneException::class);
+        $this->expectExceptionMessage('Unable to read the time zone "Europe/Pariss"');
+
+        new TimeZones('Europe/Pariss', new UserTimeZoneResolver(null));
+    }
+
+    public function testAnUnknownUserZoneFailsLoudly(): void
+    {
+        $this->expectException(InvalidTimeZoneException::class);
+
+        (new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)))->forUser(new User('Mars/Olympus'));
+    }
+
+    public function testAResolverGivesTheZoneOfThePersonReading(): void
+    {
+        $zones = new TimeZones('Europe/Paris', new NewYorkTimeZoneResolver());
+
+        self::assertSame('America/New_York', $zones->user()->getName());
+        self::assertSame('America/New_York', $zones->forUser(new User('Europe/Berlin'))->getName());
         self::assertSame('Europe/Paris', $zones->app()->getName());
-    }
-
-    public function testAnUnknownZoneFallsBackOnTheAppZone(): void
-    {
-        self::assertSame('Europe/Paris', (new TimeZones('Europe/Paris', $this->provider(null)))->forUser()->getName());
-    }
-
-    private function provider(?DateTimeZone $zone): UserTimeZoneProviderInterface
-    {
-        return new class($zone) implements UserTimeZoneProviderInterface {
-            public function __construct(private readonly ?DateTimeZone $zone)
-            {
-            }
-
-            public function getTimeZone(): ?DateTimeZone
-            {
-                return $this->zone;
-            }
-        };
     }
 }

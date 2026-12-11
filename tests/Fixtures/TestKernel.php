@@ -21,7 +21,10 @@ use Override;
 
 use function serialize;
 
+use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\TimeBundle;
+use Silarhi\TimeBundle\Zone\TimeZones;
+use stdClass;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -81,10 +84,13 @@ final class TestKernel extends Kernel
             $container->loadFromExtension('twig', ['strict_variables' => true]);
             $container->loadFromExtension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
             $container->loadFromExtension('silarhi_time', $this->timeConfig);
-            $container->register(NewYorkTimeZoneProvider::class);
+            $container->register(NewYorkTimeZoneResolver::class);
+            $container->register('not_a_resolver', stdClass::class);
             // read by TimeBundleTest, unused otherwise: the compiler would remove them
             $container->setAlias('test.form_factory', 'form.factory')->setPublic(true);
             $container->setAlias('test.serializer', 'serializer')->setPublic(true);
+            $container->setAlias('test.time_zones', TimeZones::class)->setPublic(true);
+            $container->setAlias('test.time_zone_field_configurator', TimeZoneFieldConfigurator::class)->setPublic(true);
         });
     }
 }
