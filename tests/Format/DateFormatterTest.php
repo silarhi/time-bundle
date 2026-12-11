@@ -48,6 +48,21 @@ final class DateFormatterTest extends TestCase
         self::assertSame('12/12/2026', $this->formatter()->appDate($instant));
     }
 
+    public function testAFormatterKeptForAZoneAndAPatternServesNoOther(): void
+    {
+        $formatter = $this->formatter();
+        $instant = new DateTimeImmutable('2026-12-11 23:30:00 UTC');
+        $user = new User('America/New_York');
+
+        // The same pattern in two zones, then the same zone with two patterns, each asked twice
+        foreach ([1, 2] as $ignored) {
+            self::assertSame('12/12/2026 00:30', $formatter->appDateTime($instant));
+            self::assertSame('11/12/2026 18:30', $formatter->userDateTimeFor($instant, $user));
+            self::assertSame('00:30', $formatter->appTime($instant));
+            self::assertSame('11/12/2026', $formatter->calendarDate(new DateTimeImmutable('2026-12-11', new DateTimeZone('Asia/Tokyo'))));
+        }
+    }
+
     public function testTheDstChangesMoveTheHour(): void
     {
         self::assertSame('29/03/2026 03:30', $this->formatter()->userDateTime(new DateTimeImmutable('2026-03-29 01:30:00 UTC')));
