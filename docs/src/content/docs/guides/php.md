@@ -89,5 +89,5 @@ public function isOver(): bool
 ```
 
 It reads the same clock as the service, so `ClockSensitiveTrait` freezes it. Without a kernel, it throws a
-`LogicException`: a unit test sets one with `AppCalendar::set()` and forgets it with `AppCalendar::set(null)`, as the
-kernel does when it shuts down. Prefer the service wherever one can be injected.
+`LogicException`: a unit test gets one from [the PHPUnit extension](/guides/testing/#the-calendar-of-a-test-without-a-kernel),
+or sets one with `AppCalendar::set()`, which returns the calendar it replaces. Prefer the service wherever one can be injected.

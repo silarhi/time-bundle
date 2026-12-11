@@ -23,6 +23,22 @@ Without the `timezone` parameter, the extension keeps the `php.ini` zone and onl
 [`system_timezone`](/guides/utc-storage/), a kernel that boots sets PHP's zone to UTC whatever the run says: the
 parameter then tests the code that runs before the kernel, and the commands and workers of other apps.
 
+## The calendar of a test without a kernel
+
+`AppCalendar::get()`, the calendar of the code that gets no service (an entity, an enum), is set when a kernel boots.
+A unit test that reaches such code without one gets it from the extension, given the app zone:
+
+```xml
+<bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
+    <parameter name="timezone" value="Pacific/Kiritimati"/>
+    <parameter name="app_timezone" value="Europe/Paris"/>
+</bootstrap>
+```
+
+Each test then has a calendar from its `setUp()` on, on Symfony's global clock (it needs symfony/clock), so
+`ClockSensitiveTrait::mockTime()` moves its days too. A kernel booted in the test replaces it, and gives it back when it
+shuts down.
+
 ## Pin the zone of a test
 
 `#[WithTimeZone]` sets PHP's zone while a test runs, and restores it after. On the class, it applies to each of its

@@ -44,10 +44,15 @@ final class AppCalendar
         return self::$default ?? throw new LogicException('No AppCalendar: boot a kernel with the Time Bundle, or set one with AppCalendar::set().');
     }
 
-    /** null forgets it, as the kernel does when it shuts down */
-    public static function set(?self $calendar): void
+    /**
+     * null forgets it. Returns the calendar it replaces, which the kernel gives back when it shuts down.
+     */
+    public static function set(?self $calendar): ?self
     {
+        $previous = self::$default;
         self::$default = $calendar;
+
+        return $previous;
     }
 
     /** The calendar value of the current day of the app */

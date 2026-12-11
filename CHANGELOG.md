@@ -13,7 +13,8 @@
 - A zone PHP does not know fails loudly: `InvalidTimeZoneException`, from the app zone, a user's zone or a migration;
   a `user_timezone_resolver` that does not exist or is not a resolver stops the container from building
 - EasyAdmin: `TimeZoneFieldConfigurator` sets the zone of every date field from the Doctrine type of its property
-- PHPUnit: `TimeZoneExtension` (PHP's zone for a run) and `#[WithTimeZone]` (for a test), `UserTimeZoneSensitiveTrait`
+- PHPUnit: `TimeZoneExtension` (PHP's zone for a run, and with `app_timezone` the `AppCalendar::get()` of each test) and
+  `#[WithTimeZone]` (for a test), `UserTimeZoneSensitiveTrait`
   (`mockUserTimeZone()` in kernel tests), `DateAssertionsTrait` (`assertSameInstant()`, `assertCalendarDate()`),
   `TimeServicesTrait` (the services built by hand, from a clock of the test)
 - PHPStan: `extension.neon`, registered by phpstan/extension-installer, its rules off until `silarhiTime.allRules` (or
