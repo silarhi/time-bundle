@@ -10,7 +10,7 @@ Every service is private, with its class as id: inject it by type.
 | Service                     | Wired when                                          | Tags                                   |
 | --------------------------- | --------------------------------------------------- | -------------------------------------- |
 | `TimeZones`                 | always                                              |                                        |
-| `DefaultTimeZoneProvider`   | always, reads `security.token_storage` when present |                                        |
+| `UserTimeZoneResolver`      | always, reads `security.token_storage` when present |                                        |
 | `AppCalendar`               | always (reads `clock`)                              |                                        |
 | `DateFormatter`             | always                                              |                                        |
 | `TimeExtension`             | Twig is installed                                   | `twig.extension`                       |
@@ -18,13 +18,14 @@ Every service is private, with its class as id: inject it by type.
 | `AppDayType`                | `symfony/form` is installed                         | `form.type`                            |
 | `TimeZoneFieldConfigurator` | EasyAdmin is installed                              | `ea.field_configurator` (priority 100) |
 
-`UserTimeZoneProviderInterface` is an autowiring alias of the provider: `DefaultTimeZoneProvider`, or the service of
-[`user_timezone_provider`](/reference/configuration/).
+`UserTimeZoneResolverInterface` is an autowiring alias of the resolver: `UserTimeZoneResolver`, or the service of
+[`user_timezone_resolver`](/reference/configuration/).
 
-The classes live under `Silarhi\TimeBundle\`: `Zone\TimeZones`, `Zone\UserTimeZoneAwareInterface`, `Zone\UserTimeZoneProviderInterface`,
-`Zone\DefaultTimeZoneProvider`, `EasyAdmin\TimeZoneFieldConfigurator`,
+The classes live under `Silarhi\TimeBundle\`: `Zone\TimeZones`, `Zone\UserTimeZoneAwareInterface`, `Zone\UserTimeZoneResolverInterface`,
+`Zone\UserTimeZoneResolver`, `EasyAdmin\TimeZoneFieldConfigurator`,
 `Calendar\AppCalendar`, `Format\DateFormatter`, `Twig\TimeExtension`, `Form\Extension\DateTimeTypeExtension`,
-`Form\Type\AppDayType`, `Doctrine\Migration\TimeZoneShift` (static, for migrations) and
+`Form\Type\AppDayType`, `Doctrine\Migration\TimeZoneShift` (static, for migrations), and the exceptions, which implement
+`Exception\ExceptionInterface`: `Exception\InvalidTimeZoneException` (a zone PHP does not know) and
 `Exception\TimeZoneShiftException`.
 
 ## Parameters

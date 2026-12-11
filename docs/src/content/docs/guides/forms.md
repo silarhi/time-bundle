@@ -19,7 +19,7 @@ $builder->add('startsAt', DateTimeType::class, [
 // "2026-12-11T10:30" typed in Paris is 2026-12-11 09:30 UTC
 ```
 
-The zone is asked when the form is built, so a [user time zone provider](/guides/user-time-zone/) that reads the
+The zone is asked when the form is built, so a [user time zone resolver](/guides/user-time-zone/) that reads the
 current user works in a worker (FrankenPHP, RoadRunner) too.
 
 ## An instant typed as a day

@@ -14,20 +14,41 @@ declare(strict_types=1);
 namespace Silarhi\TimeBundle\Zone;
 
 use DateTimeZone;
+use Exception;
+use Silarhi\TimeBundle\Exception\InvalidTimeZoneException;
 
 /**
  * The only place that names a zone. System: storage, logs, what a machine reads. App: the rules of the app (a day, a
- * period, a deadline, a cron). User: what a person reads, the zone of a UserTimeZoneAwareInterface user, else the app
- * zone.
+ * period, a deadline, a cron). User: what a person reads, the zone the resolver gives, else the app zone.
  */
 final readonly class TimeZones
 {
     public const SYSTEM = 'UTC';
 
+    private DateTimeZone $app;
+
+    /**
+     * @throws InvalidTimeZoneException when $appTimeZone is not a zone PHP knows
+     */
     public function __construct(
-        private string $appTimeZone,
-        private UserTimeZoneProviderInterface $userTimeZoneProvider = new DefaultTimeZoneProvider(),
+        string $appTimeZone,
+        private UserTimeZoneResolverInterface $userTimeZoneResolver = new UserTimeZoneResolver(),
     ) {
+        $this->app = self::create($appTimeZone);
+    }
+
+    /**
+     * A zone from its identifier, or an exception: never a silent fallback.
+     *
+     * @throws InvalidTimeZoneException
+     */
+    public static function create(string $zone, ?UserTimeZoneAwareInterface $user = null): DateTimeZone
+    {
+        try {
+            return new DateTimeZone($zone);
+        } catch (Exception $exception) {
+            throw InvalidTimeZoneException::unknown($zone, $user, $exception);
+        }
     }
 
     public function system(): DateTimeZone
@@ -37,16 +58,18 @@ final readonly class TimeZones
 
     public function app(): DateTimeZone
     {
-        return new DateTimeZone($this->appTimeZone);
+        return $this->app;
     }
 
     /**
-     * The zone $user reads in, else the reader of the current request; the app zone when the provider does not know.
+     * The zone $user reads in, else the reader of the current request; the app zone when they have none.
+     *
+     * @throws InvalidTimeZoneException when the user has a zone PHP does not know
      */
     public function forUser(?UserTimeZoneAwareInterface $user = null): DateTimeZone
     {
-        $zone = $user instanceof UserTimeZoneAwareInterface ? $this->userTimeZoneProvider->getTimeZoneForUser($user) : $this->userTimeZoneProvider->getTimeZone();
+        $zone = $user instanceof UserTimeZoneAwareInterface ? $this->userTimeZoneResolver->resolveForUser($user) : $this->userTimeZoneResolver->resolve();
 
-        return $zone ?? $this->app();
+        return $zone ?? $this->app;
     }
 }

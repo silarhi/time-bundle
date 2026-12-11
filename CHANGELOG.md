@@ -5,9 +5,11 @@
 ### Added
 
 - `TimeZones` (system, app and user zones), `AppCalendar` and `DateFormatter`
-- The zone of each user: `UserTimeZoneAwareInterface` on the user entity, read by `DefaultTimeZoneProvider` from the
-  security token; `UserTimeZoneProviderInterface` for a provider of your own; the user to read for given to the
-  `user_*` filters and methods (an email's recipient)
+- The zone of each user: `UserTimeZoneAwareInterface` on the user entity, read by `UserTimeZoneResolver` from the
+  security token; `UserTimeZoneResolverInterface` (`resolve()`, `resolveForUser()`) for a resolver of your own; the
+  user to read for given to the `user_*` filters and methods (an email's recipient)
+- A zone PHP does not know fails loudly: `InvalidTimeZoneException`, from the app zone, a user's zone or a migration;
+  a `user_timezone_resolver` that does not exist or is not a resolver stops the container from building
 - EasyAdmin: `TimeZoneFieldConfigurator` sets the zone of every date field from the Doctrine type of its property
 - Twig: `app_format_*`, `user_format_*`, `calendar_format_date`, `iso_datetime` and `app_today()`
 - Forms: the user zone of every `DateTimeType`, `AppDayType`

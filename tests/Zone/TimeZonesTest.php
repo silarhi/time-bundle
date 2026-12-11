@@ -14,7 +14,8 @@ declare(strict_types=1);
 namespace Silarhi\TimeBundle\Tests\Zone;
 
 use PHPUnit\Framework\TestCase;
-use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneProvider;
+use Silarhi\TimeBundle\Exception\InvalidTimeZoneException;
+use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
 
@@ -37,9 +38,24 @@ final class TimeZonesTest extends TestCase
         self::assertSame('Europe/Paris', $zones->forUser(new User(null))->getName());
     }
 
-    public function testAProviderGivesTheZoneOfThePersonReading(): void
+    public function testAnUnknownAppZoneFailsLoudly(): void
     {
-        $zones = new TimeZones('Europe/Paris', new NewYorkTimeZoneProvider());
+        $this->expectException(InvalidTimeZoneException::class);
+        $this->expectExceptionMessage('Unable to read the time zone "Europe/Pariss"');
+
+        new TimeZones('Europe/Pariss');
+    }
+
+    public function testAnUnknownUserZoneFailsLoudly(): void
+    {
+        $this->expectException(InvalidTimeZoneException::class);
+
+        (new TimeZones('Europe/Paris'))->forUser(new User('Mars/Olympus'));
+    }
+
+    public function testAResolverGivesTheZoneOfThePersonReading(): void
+    {
+        $zones = new TimeZones('Europe/Paris', new NewYorkTimeZoneResolver());
 
         self::assertSame('America/New_York', $zones->forUser()->getName());
         self::assertSame('America/New_York', $zones->forUser(new User('Europe/Berlin'))->getName());

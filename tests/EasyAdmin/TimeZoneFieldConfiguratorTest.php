@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
-use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneProvider;
+use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
@@ -113,6 +113,6 @@ final class TimeZoneFieldConfiguratorTest extends TestCase
         $entity = (new ReflectionClass(EntityDto::class))->newInstanceWithoutConstructor();
         $context = (new ReflectionClass(AdminContext::class))->newInstanceWithoutConstructor();
 
-        (new TimeZoneFieldConfigurator(new TimeZones('Europe/Paris', new NewYorkTimeZoneProvider())))->configure($field, $entity, $context);
+        (new TimeZoneFieldConfigurator(new TimeZones('Europe/Paris', new NewYorkTimeZoneResolver())))->configure($field, $entity, $context);
     }
 }

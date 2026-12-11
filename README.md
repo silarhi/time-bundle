@@ -41,11 +41,12 @@
   and 2 am and on the days the clocks change
 - **Forms**: every `DateTimeType` in the user zone, `AppDayType` for an instant typed as a day
 - **The zone of each user**: `UserTimeZoneAwareInterface` on your user entity, read from the security token, or given
-  to a filter for an email (`user: recipient`); the app zone until then
+  to a filter for an email (`user: recipient`); a resolver of your own when it lives elsewhere
 - **EasyAdmin**: every date field in the zone of its kind, from the Doctrine type of its property, with no timezone to
   set field by field
 - **UTC storage, when you move**: opt-in UTC types, PHP zone and serializer, and `TimeZoneShift` for the migration of
   the stored dates (PostgreSQL, MySQL, MariaDB)
+- **Fails loudly**: a zone PHP does not know throws, it never shows a date in another zone
 - **Light**: `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed
 
 ## Requirements

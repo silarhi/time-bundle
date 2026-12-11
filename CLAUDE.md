@@ -19,7 +19,8 @@ apps, Airbus MMS and Docland, by-night.fr and offre-parrainages.fr.
 ```
 src/
 ├── Zone/            # TimeZones (the only place that names a zone), UserTimeZoneAwareInterface (the user entity),
-│                    #   UserTimeZoneProviderInterface and DefaultTimeZoneProvider (the security token)
+│                    #   UserTimeZoneResolverInterface and UserTimeZoneResolver (the security token)
+├── DependencyInjection/ # CheckUserTimeZoneResolverPass: refuses a user_timezone_resolver that is not one
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay()
 ├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDateTime(); format names or ICU patterns
 ├── Twig/            # TimeExtension
@@ -43,6 +44,8 @@ else is the site, [time-bundle.silarhi.dev](https://time-bundle.silarhi.dev), bu
 - Nothing that changes stored data is on by default: `system_timezone`, `doctrine_utc_types` and `serializer_utc` go
   together with a migration, in one release.
 - A calendar value is midnight in PHP's zone, as `date_immutable` reads it, and is never converted.
+- A zone that is set but wrong throws (`InvalidTimeZoneException`, through `TimeZones::create()`): only `null` falls
+  back on the app zone.
 - `model_timezone` is never set: PHP's zone is the zone the storage reads in, before and after the move to UTC.
 
 ## Build & Test Commands

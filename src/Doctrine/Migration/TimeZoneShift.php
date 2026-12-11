@@ -15,7 +15,6 @@ namespace Silarhi\TimeBundle\Doctrine\Migration;
 
 use function array_map;
 
-use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
@@ -24,6 +23,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use function implode;
 
 use Silarhi\TimeBundle\Exception\TimeZoneShiftException;
+use Silarhi\TimeBundle\Zone\TimeZones;
 
 use function sprintf;
 
@@ -75,6 +75,6 @@ final class TimeZoneShift
 
     private static function assertZone(string $zone): void
     {
-        new DateTimeZone($zone);
+        TimeZones::create($zone);
     }
 }

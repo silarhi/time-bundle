@@ -29,14 +29,15 @@ use function is_string;
 use LogicException;
 use Override;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
+use Silarhi\TimeBundle\DependencyInjection\CheckUserTimeZoneResolverPass;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Extension\DateTimeTypeExtension;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Format\DateFormatter;
 use Silarhi\TimeBundle\Twig\TimeExtension;
-use Silarhi\TimeBundle\Zone\DefaultTimeZoneProvider;
 use Silarhi\TimeBundle\Zone\TimeZones;
-use Silarhi\TimeBundle\Zone\UserTimeZoneProviderInterface;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolverInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -54,6 +55,14 @@ use Twig\Extension\AbstractExtension;
 final class TimeBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'silarhi_time';
+
+    #[Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        $container->addCompilerPass(new CheckUserTimeZoneResolverPass());
+    }
 
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -78,8 +87,8 @@ final class TimeBundle extends AbstractBundle
                     ->useAttributeAsKey('name')
                     ->scalarPrototype()->end()
                 ->end()
-                ->scalarNode('user_timezone_provider')
-                    ->info('The id of a UserTimeZoneProviderInterface service, DefaultTimeZoneProvider by default: the zone of a logged-in UserTimeZoneAwareInterface user')
+                ->scalarNode('user_timezone_resolver')
+                    ->info('The id of a UserTimeZoneResolverInterface service; by default, UserTimeZoneResolver: the zone of the user entity (UserTimeZoneAwareInterface)')
                     ->defaultNull()
                 ->end()
                 ->booleanNode('system_timezone')
@@ -132,8 +141,8 @@ final class TimeBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        ['app_timezone' => $appTimeZone, 'locale' => $locale, 'formats' => $formats, 'user_timezone_provider' => $userTimeZoneProvider, 'system_timezone' => $systemTimeZone] = $config;
-        if (!is_string($appTimeZone) || !is_string($locale) || !is_array($formats) || null !== $userTimeZoneProvider && !is_string($userTimeZoneProvider) || !is_bool($systemTimeZone)) {
+        ['app_timezone' => $appTimeZone, 'locale' => $locale, 'formats' => $formats, 'user_timezone_resolver' => $userTimeZoneResolver, 'system_timezone' => $systemTimeZone] = $config;
+        if (!is_string($appTimeZone) || !is_string($locale) || !is_array($formats) || null !== $userTimeZoneResolver && !is_string($userTimeZoneResolver) || !is_bool($systemTimeZone)) {
             // The configuration tree types them
             throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
         }
@@ -143,11 +152,11 @@ final class TimeBundle extends AbstractBundle
             ->set('silarhi_time.system_timezone', $systemTimeZone);
 
         $services = $container->services();
-        $services->set(DefaultTimeZoneProvider::class)
+        $services->set(UserTimeZoneResolver::class)
             ->args([service('security.token_storage')->nullOnInvalid()]);
-        $services->alias(UserTimeZoneProviderInterface::class, $userTimeZoneProvider ?? DefaultTimeZoneProvider::class);
+        $services->alias(UserTimeZoneResolverInterface::class, $userTimeZoneResolver ?? UserTimeZoneResolver::class);
         $services->set(TimeZones::class)
-            ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneProviderInterface::class)]);
+            ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneResolverInterface::class)]);
         $services->set(AppCalendar::class)
             ->args([service(TimeZones::class), service('clock')]);
         $services->set(DateFormatter::class)

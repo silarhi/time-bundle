@@ -16,19 +16,19 @@ namespace Silarhi\TimeBundle\Tests\Fixtures;
 use DateTimeZone;
 use Override;
 use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
-use Silarhi\TimeBundle\Zone\UserTimeZoneProviderInterface;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolverInterface;
 
-final class NewYorkTimeZoneProvider implements UserTimeZoneProviderInterface
+final class NewYorkTimeZoneResolver implements UserTimeZoneResolverInterface
 {
     #[Override]
-    public function getTimeZone(): DateTimeZone
+    public function resolve(): DateTimeZone
     {
         return new DateTimeZone('America/New_York');
     }
 
     #[Override]
-    public function getTimeZoneForUser(UserTimeZoneAwareInterface $user): DateTimeZone
+    public function resolveForUser(UserTimeZoneAwareInterface $user): DateTimeZone
     {
-        return $this->getTimeZone();
+        return $this->resolve();
     }
 }

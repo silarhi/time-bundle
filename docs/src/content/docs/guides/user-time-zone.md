@@ -1,6 +1,6 @@
 ---
 title: User time zone
-description: Show the dates of a person in their own zone, from their user entity or a provider of your own, in pages and in emails.
+description: Show the dates of a person in their own zone, from their user entity or a resolver of your own, in pages and in emails.
 sidebar:
     order: 4
 ---
@@ -11,7 +11,7 @@ every `DateTimeType` and the EasyAdmin date-time fields follow it. The `app_*` o
 
 ## From the user entity
 
-Implement `UserTimeZoneAwareInterface` on your user: the bundle's `DefaultTimeZoneProvider` reads the logged-in user
+Implement `UserTimeZoneAwareInterface` on your user: the bundle's `UserTimeZoneResolver` reads the logged-in user
 from the security token and shows their dates in their zone.
 
 ```php
@@ -30,8 +30,18 @@ class User implements UserInterface, UserTimeZoneAwareInterface
 }
 ```
 
-`null`, or an identifier PHP does not know, falls back on the app zone. A form can offer the zones with Symfony's
-`TimezoneType`.
+`null` means the user has no zone of their own: they read in the app zone. A zone PHP does not know is a bug, and fails
+loudly: `TimeZones::forUser()` throws an `InvalidTimeZoneException` that names the zone and the user class, instead of
+showing the dates in another zone. Offer the zones with Symfony's `TimezoneType`, which only gives valid identifiers.
+
+If the zone of a user is a little more than a column, the entity is often the place for it:
+
+```php
+public function getTimeZone(): ?string
+{
+    return $this->timeZone ?? $this->organization?->getTimeZone();
+}
+```
 
 ## In an email
 
@@ -49,41 +59,42 @@ $this->timeZones->forUser($recipient); // the DateTimeZone itself
 Without `user`, the zone is the one of the reader of the current request: in a command or a Messenger handler, there
 is none, and the app zone applies.
 
-## A provider of your own
+## A resolver of your own
 
-When the zone lives elsewhere (the organization of the user, a site, a header the front end sends), write a
-`UserTimeZoneProviderInterface` service: `getTimeZone()` for the reader of the request, `getTimeZoneForUser()` for a
-given user. Each returns `null` when it does not know.
+When the zone does not come from the user entity (a site, a header the front end sends), write a
+`UserTimeZoneResolverInterface` service. Its two methods answer the two questions every date asks:
+
+- `resolve()`: the zone of the reader of the current request;
+- `resolveForUser(UserTimeZoneAwareInterface $user)`: the zone of a given user, such as an email's recipient.
+
+Each returns `null` when the person has no zone of their own, and the app zone applies.
 
 ```php
-// src/Time/OrganizationTimeZoneProvider.php
+// src/Time/SiteTimeZoneResolver.php
 namespace App\Time;
 
-use App\Entity\User;
+use App\Site\CurrentSite;
 use DateTimeZone;
 use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
-use Silarhi\TimeBundle\Zone\UserTimeZoneProviderInterface;
-use Symfony\Bundle\SecurityBundle\Security;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolverInterface;
 
-final class OrganizationTimeZoneProvider implements UserTimeZoneProviderInterface
+final class SiteTimeZoneResolver implements UserTimeZoneResolverInterface
 {
     public function __construct(
-        private readonly Security $security,
+        private readonly CurrentSite $currentSite,
+        private readonly UserTimeZoneResolver $userTimeZoneResolver,
     ) {
     }
 
-    public function getTimeZone(): ?DateTimeZone
+    public function resolve(): ?DateTimeZone
     {
-        $user = $this->security->getUser();
-
-        return $user instanceof UserTimeZoneAwareInterface ? $this->getTimeZoneForUser($user) : null;
+        return $this->userTimeZoneResolver->resolve() ?? $this->currentSite->getTimeZone();
     }
 
-    public function getTimeZoneForUser(UserTimeZoneAwareInterface $user): ?DateTimeZone
+    public function resolveForUser(UserTimeZoneAwareInterface $user): ?DateTimeZone
     {
-        $zone = $user instanceof User ? $user->getOrganization()?->getTimeZone() ?? $user->getTimeZone() : $user->getTimeZone();
-
-        return null !== $zone ? new DateTimeZone($zone) : null;
+        return $this->userTimeZoneResolver->resolveForUser($user);
     }
 }
 ```
@@ -92,7 +103,8 @@ final class OrganizationTimeZoneProvider implements UserTimeZoneProviderInterfac
 # config/packages/silarhi_time.yaml
 silarhi_time:
     app_timezone: Europe/Paris
-    user_timezone_provider: App\Time\OrganizationTimeZoneProvider
+    user_timezone_resolver: App\Time\SiteTimeZoneResolver
 ```
 
-The provider is also the `UserTimeZoneProviderInterface` autowiring alias, so a service can decorate it.
+The resolver is also the `UserTimeZoneResolverInterface` autowiring alias. A service that does not exist, or that is
+not a `UserTimeZoneResolverInterface`, stops the container from building.

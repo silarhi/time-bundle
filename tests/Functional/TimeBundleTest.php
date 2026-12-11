@@ -33,11 +33,13 @@ use function set_exception_handler;
 
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
-use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneProvider;
+use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
 use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\ErrorHandler\ErrorHandler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
@@ -88,7 +90,7 @@ final class TimeBundleTest extends TestCase
         self::assertSame('11/12/2026 10:30:15', $twig->createTemplate("{{ d|user_format_datetime('seconds') }}")->render(['d' => new DateTimeImmutable('2026-12-11 09:30:15 UTC')]));
     }
 
-    public function testTheDefaultProviderReadsTheUser(): void
+    public function testTheDefaultResolverReadsTheUser(): void
     {
         $zones = $this->boot(['app_timezone' => 'Europe/Paris'])->get('test.time_zones');
         self::assertInstanceOf(TimeZones::class, $zones);
@@ -102,12 +104,27 @@ final class TimeBundleTest extends TestCase
         self::assertInstanceOf(TimeZoneFieldConfigurator::class, $this->boot(['app_timezone' => 'Europe/Paris'])->get('test.time_zone_field_configurator'));
     }
 
-    public function testAProviderGivesTheUserZone(): void
+    public function testAResolverGivesTheUserZone(): void
     {
-        $twig = $this->boot(['app_timezone' => 'Europe/Paris', 'user_timezone_provider' => NewYorkTimeZoneProvider::class])->get('twig');
+        $twig = $this->boot(['app_timezone' => 'Europe/Paris', 'user_timezone_resolver' => NewYorkTimeZoneResolver::class])->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
 
         self::assertSame('04:30|10:30', $twig->createTemplate('{{ d|user_format_time }}|{{ d|app_format_time }}')->render(['d' => new DateTimeImmutable('2026-12-11 09:30:00 UTC')]));
+    }
+
+    public function testAServiceThatIsNotAResolverFailsLoudly(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The service "not_a_resolver" of silarhi_time.user_timezone_resolver must implement');
+
+        $this->boot(['app_timezone' => 'Europe/Paris', 'user_timezone_resolver' => 'not_a_resolver']);
+    }
+
+    public function testAResolverThatDoesNotExistFailsLoudly(): void
+    {
+        $this->expectException(ServiceNotFoundException::class);
+
+        $this->boot(['app_timezone' => 'Europe/Paris', 'user_timezone_resolver' => 'App\\Missing\\Resolver']);
     }
 
     public function testTheForms(): void
