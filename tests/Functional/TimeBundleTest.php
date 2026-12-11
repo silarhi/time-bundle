@@ -25,12 +25,14 @@ use Doctrine\DBAL\Types\DateTimeUtcType;
 use function is_array;
 
 use Override;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 use function restore_exception_handler;
 use function set_exception_handler;
 
 use Silarhi\TimeBundle\Form\Type\AppDayType;
+use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneProvider;
 use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -44,6 +46,7 @@ use function sys_get_temp_dir;
 
 use Twig\Environment;
 
+#[Group('bundle')]
 final class TimeBundleTest extends TestCase
 {
     #[Override]
@@ -81,6 +84,14 @@ final class TimeBundleTest extends TestCase
         self::assertInstanceOf(Environment::class, $twig);
 
         self::assertSame('11/12/2026 10:30:15', $twig->createTemplate("{{ d|user_format_datetime('seconds') }}")->render(['d' => new DateTimeImmutable('2026-12-11 09:30:15 UTC')]));
+    }
+
+    public function testAProviderGivesTheUserZone(): void
+    {
+        $twig = $this->boot(['app_timezone' => 'Europe/Paris', 'user_timezone_provider' => NewYorkTimeZoneProvider::class])->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        self::assertSame('04:30|10:30', $twig->createTemplate('{{ d|user_format_time }}|{{ d|app_format_time }}')->render(['d' => new DateTimeImmutable('2026-12-11 09:30:00 UTC')]));
     }
 
     public function testTheForms(): void

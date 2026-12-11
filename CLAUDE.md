@@ -56,6 +56,11 @@ vendor/bin/php-cs-fixer fix
 vendor/bin/rector process
 ```
 
+## Releases
+
+Lightweight tag `vX.Y.Z` on `origin/main` once CI is green, with a GitHub release whose notes follow the
+`CHANGELOG.md` entry. Packagist updates from the GitHub hook.
+
 ## Changelog
 
 `CHANGELOG.md`: entries go under the next version (`## [0.2.0] - Unreleased`), never under `[Unreleased]`.

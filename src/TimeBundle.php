@@ -98,7 +98,8 @@ final class TimeBundle extends AbstractBundle
         $enabled = $this->readSwitches($builder);
 
         if ($enabled['doctrine_utc_types'] && !class_exists(DateTimeUtcImmutableType::class)) {
-            throw new LogicException('silarhi_time.doctrine_utc_types needs the UTC types of doctrine/dbal 4.5 or later');
+            // Run by the lowest dependencies only, which upload no coverage
+            throw new LogicException('silarhi_time.doctrine_utc_types needs the UTC types of doctrine/dbal 4.5 or later'); // @codeCoverageIgnore
         }
         if ($enabled['doctrine_utc_types'] && $builder->hasExtension('doctrine')) {
             $builder->prependExtensionConfig('doctrine', ['dbal' => ['types' => [
@@ -115,7 +116,8 @@ final class TimeBundle extends AbstractBundle
         if ($enabled['serializer_utc'] && $builder->hasExtension('serializer')) {
             $builder->prependExtensionConfig('serializer', $serializer);
         } elseif ($enabled['serializer_utc'] && $builder->hasExtension('framework')) {
-            $builder->prependExtensionConfig('framework', ['serializer' => $serializer]);
+            // Symfony < 8.2: run by the lowest dependencies only, which upload no coverage
+            $builder->prependExtensionConfig('framework', ['serializer' => $serializer]); // @codeCoverageIgnore
         }
     }
 
@@ -127,7 +129,8 @@ final class TimeBundle extends AbstractBundle
     {
         ['app_timezone' => $appTimeZone, 'locale' => $locale, 'formats' => $formats, 'user_timezone_provider' => $userTimeZoneProvider, 'system_timezone' => $systemTimeZone] = $config;
         if (!is_string($appTimeZone) || !is_string($locale) || !is_array($formats) || null !== $userTimeZoneProvider && !is_string($userTimeZoneProvider) || !is_bool($systemTimeZone)) {
-            throw new LogicException('This code should not be reached!');
+            // The configuration tree types them
+            throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
         }
 
         $container->parameters()
@@ -179,11 +182,9 @@ final class TimeBundle extends AbstractBundle
     {
         $enabled = ['doctrine_utc_types' => false, 'serializer_utc' => false];
         foreach ($builder->getExtensionConfig($this->extensionAlias) as $config) {
-            if (!is_array($config)) {
-                continue;
-            }
             foreach ($enabled as $name => $value) {
-                $enabled[$name] = is_bool($config[$name] ?? null) ? $config[$name] : $value;
+                $switch = is_array($config) ? $config[$name] ?? null : null;
+                $enabled[$name] = is_bool($switch) ? $switch : $value;
             }
         }
 
