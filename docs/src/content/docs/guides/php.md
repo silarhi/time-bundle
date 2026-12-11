@@ -73,3 +73,21 @@ $filename = sprintf('export_%s.csv', $this->dateFormatter->userDateTime($this->c
 "Now" comes from the clock: `ClockInterface` in a service, `Clock::get()->now()` where nothing is injected (an entity
 constructor). `new DateTimeImmutable()` and `date()` read the system clock a test cannot freeze, and
 `new DateTimeImmutable('today')` is midnight in PHP's zone, not in the app zone: use `AppCalendar::today()`.
+
+## Where nothing is injected
+
+An entity, an enum or a static helper gets no service. `AppCalendar::get()` is the calendar of the kernel, set when it
+boots, as `Clock::get()` is the clock:
+
+```php
+use Silarhi\TimeBundle\Calendar\AppCalendar;
+
+public function isOver(): bool
+{
+    return $this->endDate < AppCalendar::get()->today();
+}
+```
+
+It reads the same clock as the service, so `ClockSensitiveTrait` freezes it. Without a kernel, it throws a
+`LogicException`: a unit test sets one with `AppCalendar::set()` and forgets it with `AppCalendar::set(null)`, as the
+kernel does when it shuts down. Prefer the service wherever one can be injected.
