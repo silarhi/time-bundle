@@ -22,8 +22,8 @@ use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
 
 /**
  * The only place that writes a date for a person, in ICU patterns: app* for what a rule of the app dates, user* for
- * when something happened (in the zone of the reader, or of the user given), calendar* for a day without time, formatted as it is. The default patterns come from the
- * bundle's configuration.
+ * when something happened (user*() for the reader of the request, user*For() for a given user), calendar* for a day
+ * without time, formatted as it is. The default patterns come from the bundle's configuration.
  */
 final readonly class DateFormatter
 {
@@ -66,17 +66,35 @@ final readonly class DateFormatter
         return $this->format($date, $this->timeZones->app(), $format);
     }
 
-    public function userDate(DateTimeInterface $date, string $format = self::DATE, ?UserTimeZoneAwareInterface $user = null): string
+    public function userDate(DateTimeInterface $date, string $format = self::DATE): string
+    {
+        return $this->format($date, $this->timeZones->user(), $format);
+    }
+
+    /** In the zone of $user, such as the recipient of an email */
+    public function userDateFor(DateTimeInterface $date, UserTimeZoneAwareInterface $user, string $format = self::DATE): string
     {
         return $this->format($date, $this->timeZones->forUser($user), $format);
     }
 
-    public function userDateTime(DateTimeInterface $date, string $format = self::DATE_TIME, ?UserTimeZoneAwareInterface $user = null): string
+    public function userDateTime(DateTimeInterface $date, string $format = self::DATE_TIME): string
+    {
+        return $this->format($date, $this->timeZones->user(), $format);
+    }
+
+    /** In the zone of $user, such as the recipient of an email */
+    public function userDateTimeFor(DateTimeInterface $date, UserTimeZoneAwareInterface $user, string $format = self::DATE_TIME): string
     {
         return $this->format($date, $this->timeZones->forUser($user), $format);
     }
 
-    public function userTime(DateTimeInterface $date, string $format = self::TIME, ?UserTimeZoneAwareInterface $user = null): string
+    public function userTime(DateTimeInterface $date, string $format = self::TIME): string
+    {
+        return $this->format($date, $this->timeZones->user(), $format);
+    }
+
+    /** In the zone of $user, such as the recipient of an email */
+    public function userTimeFor(DateTimeInterface $date, UserTimeZoneAwareInterface $user, string $format = self::TIME): string
     {
         return $this->format($date, $this->timeZones->forUser($user), $format);
     }

@@ -96,7 +96,7 @@ final class TimeBundleTest extends TestCase
         self::assertInstanceOf(TimeZones::class, $zones);
 
         self::assertSame('Europe/Berlin', $zones->forUser(new User('Europe/Berlin'))->getName());
-        self::assertSame('Europe/Paris', $zones->forUser()->getName());
+        self::assertSame('Europe/Paris', $zones->user()->getName());
     }
 
     public function testTheEasyAdminFieldsGetTheirZone(): void

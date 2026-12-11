@@ -33,7 +33,7 @@ final class UserTimeZoneResolverTest extends TestCase
         self::assertNull($this->resolver(new User(null))->resolve());
         self::assertNull($this->resolver(new InMemoryUser('visitor', null))->resolve());
         self::assertNull((new UserTimeZoneResolver(new TokenStorage()))->resolve());
-        self::assertNull((new UserTimeZoneResolver())->resolve());
+        self::assertNull((new UserTimeZoneResolver(null))->resolve());
     }
 
     public function testAnUnknownZoneFailsLoudly(): void
@@ -46,7 +46,7 @@ final class UserTimeZoneResolverTest extends TestCase
 
     public function testAGivenUser(): void
     {
-        self::assertSame('Asia/Singapore', (new UserTimeZoneResolver())->resolveForUser(new User('Asia/Singapore'))?->getName());
+        self::assertSame('Asia/Singapore', (new UserTimeZoneResolver(null))->resolveForUser(new User('Asia/Singapore'))?->getName());
     }
 
     private function resolver(User|InMemoryUser $user): UserTimeZoneResolver

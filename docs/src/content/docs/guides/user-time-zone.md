@@ -31,8 +31,9 @@ class User implements UserInterface, UserTimeZoneAwareInterface
 ```
 
 `null` means the user has no zone of their own: they read in the app zone. A zone PHP does not know is a bug, and fails
-loudly: `TimeZones::forUser()` throws an `InvalidTimeZoneException` that names the zone and the user class, instead of
-showing the dates in another zone. Offer the zones with Symfony's `TimezoneType`, which only gives valid identifiers.
+loudly: `TimeZones::user()` and `forUser()` throw an `InvalidTimeZoneException` that names the zone and the user class,
+instead of showing the dates in another zone. Offer the zones with Symfony's `TimezoneType`, which only gives valid
+identifiers.
 
 If the zone of a user is a little more than a column, the entity is often the place for it:
 
@@ -52,7 +53,7 @@ An email is rendered without the request of its recipient: give the user to read
 ```
 
 ```php
-$this->dateFormatter->userDateTime($invoice->getPaidAt(), user: $recipient);
+$this->dateFormatter->userDateTimeFor($invoice->getPaidAt(), $recipient);
 $this->timeZones->forUser($recipient); // the DateTimeZone itself
 ```
 

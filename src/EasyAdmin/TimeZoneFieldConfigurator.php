@@ -69,7 +69,7 @@ final readonly class TimeZoneFieldConfigurator implements FieldConfiguratorInter
         }
 
         if (DateField::class !== $field->getFieldFqcn()) {
-            $field->setCustomOption(DateTimeField::OPTION_TIMEZONE, $this->timeZones->forUser()->getName());
+            $field->setCustomOption(DateTimeField::OPTION_TIMEZONE, $this->timeZones->user()->getName());
 
             return;
         }

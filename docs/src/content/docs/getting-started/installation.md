@@ -66,10 +66,11 @@ use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Format\DateFormatter;
 use Silarhi\TimeBundle\Twig\TimeExtension;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Form\Forms;
 
-$zones = new TimeZones('Europe/Paris');
+$zones = new TimeZones('Europe/Paris', new UserTimeZoneResolver($tokenStorage)); // or null without security
 $calendar = new AppCalendar($zones, new NativeClock()); // any PSR-20 clock
 $formatter = new DateFormatter($zones, 'fr');
 

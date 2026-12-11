@@ -18,21 +18,22 @@ use Silarhi\TimeBundle\Exception\InvalidTimeZoneException;
 use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 
 final class TimeZonesTest extends TestCase
 {
     public function testAPersonReadsInTheAppZoneByDefault(): void
     {
-        $zones = new TimeZones('Europe/Paris');
+        $zones = new TimeZones('Europe/Paris', new UserTimeZoneResolver(null));
 
         self::assertSame('UTC', $zones->system()->getName());
         self::assertSame('Europe/Paris', $zones->app()->getName());
-        self::assertSame('Europe/Paris', $zones->forUser()->getName());
+        self::assertSame('Europe/Paris', $zones->user()->getName());
     }
 
     public function testAUserReadsInTheirOwnZone(): void
     {
-        $zones = new TimeZones('Europe/Paris');
+        $zones = new TimeZones('Europe/Paris', new UserTimeZoneResolver(null));
 
         self::assertSame('Europe/Berlin', $zones->forUser(new User('Europe/Berlin'))->getName());
         self::assertSame('Europe/Paris', $zones->forUser(new User(null))->getName());
@@ -43,21 +44,21 @@ final class TimeZonesTest extends TestCase
         $this->expectException(InvalidTimeZoneException::class);
         $this->expectExceptionMessage('Unable to read the time zone "Europe/Pariss"');
 
-        new TimeZones('Europe/Pariss');
+        new TimeZones('Europe/Pariss', new UserTimeZoneResolver(null));
     }
 
     public function testAnUnknownUserZoneFailsLoudly(): void
     {
         $this->expectException(InvalidTimeZoneException::class);
 
-        (new TimeZones('Europe/Paris'))->forUser(new User('Mars/Olympus'));
+        (new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)))->forUser(new User('Mars/Olympus'));
     }
 
     public function testAResolverGivesTheZoneOfThePersonReading(): void
     {
         $zones = new TimeZones('Europe/Paris', new NewYorkTimeZoneResolver());
 
-        self::assertSame('America/New_York', $zones->forUser()->getName());
+        self::assertSame('America/New_York', $zones->user()->getName());
         self::assertSame('America/New_York', $zones->forUser(new User('Europe/Berlin'))->getName());
         self::assertSame('Europe/Paris', $zones->app()->getName());
     }

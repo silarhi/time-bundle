@@ -20,6 +20,7 @@ use Silarhi\TimeBundle\Format\DateFormatter;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Twig\TimeExtension;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 use Symfony\Component\Clock\MockClock;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
@@ -61,7 +62,7 @@ final class TimeExtensionTest extends TestCase
      */
     private function render(string $template, array $context = [], string $now = '2026-12-11 10:00:00 UTC'): string
     {
-        $zones = new TimeZones('Europe/Paris');
+        $zones = new TimeZones('Europe/Paris', new UserTimeZoneResolver(null));
         $twig = new Environment(new ArrayLoader(['t' => $template]));
         $twig->addExtension(new TimeExtension(new DateFormatter($zones, 'fr'), new AppCalendar($zones, new MockClock($now))));
 

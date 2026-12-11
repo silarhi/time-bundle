@@ -30,6 +30,7 @@ use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 
@@ -84,7 +85,7 @@ final class TimeZoneFieldConfiguratorTest extends TestCase
 
     public function testOnlyTheDateFields(): void
     {
-        $configurator = new TimeZoneFieldConfigurator(new TimeZones('Europe/Paris'));
+        $configurator = new TimeZoneFieldConfigurator(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)));
         $entity = (new ReflectionClass(EntityDto::class))->newInstanceWithoutConstructor();
 
         self::assertTrue($configurator->supports($this->field(DateTimeField::class, 'datetime', null, null), $entity));

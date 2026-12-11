@@ -40,6 +40,6 @@ final class DateTimeTypeExtension extends AbstractTypeExtension
     #[Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefault('view_timezone', fn (Options $options): string => $this->timeZones->forUser()->getName());
+        $resolver->setDefault('view_timezone', fn (Options $options): string => $this->timeZones->user()->getName());
     }
 }

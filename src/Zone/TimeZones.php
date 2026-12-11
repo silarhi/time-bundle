@@ -32,7 +32,7 @@ final readonly class TimeZones
      */
     public function __construct(
         string $appTimeZone,
-        private UserTimeZoneResolverInterface $userTimeZoneResolver = new UserTimeZoneResolver(),
+        private UserTimeZoneResolverInterface $userTimeZoneResolver,
     ) {
         $this->app = self::create($appTimeZone);
     }
@@ -62,14 +62,22 @@ final readonly class TimeZones
     }
 
     /**
-     * The zone $user reads in, else the reader of the current request; the app zone when they have none.
+     * The zone of the reader of the current request; the app zone when they have none.
+     *
+     * @throws InvalidTimeZoneException when the reader has a zone PHP does not know
+     */
+    public function user(): DateTimeZone
+    {
+        return $this->userTimeZoneResolver->resolve() ?? $this->app;
+    }
+
+    /**
+     * The zone $user reads in, such as the recipient of an email; the app zone when they have none.
      *
      * @throws InvalidTimeZoneException when the user has a zone PHP does not know
      */
-    public function forUser(?UserTimeZoneAwareInterface $user = null): DateTimeZone
+    public function forUser(UserTimeZoneAwareInterface $user): DateTimeZone
     {
-        $zone = $user instanceof UserTimeZoneAwareInterface ? $this->userTimeZoneResolver->resolveForUser($user) : $this->userTimeZoneResolver->resolve();
-
-        return $zone ?? $this->app;
+        return $this->userTimeZoneResolver->resolveForUser($user) ?? $this->app;
     }
 }

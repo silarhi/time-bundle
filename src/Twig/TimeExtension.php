@@ -81,17 +81,17 @@ final class TimeExtension extends AbstractExtension
 
     public function userFormatDate(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userDate($date, $format, $user) : '';
+        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? ($user instanceof UserTimeZoneAwareInterface ? $this->formatter->userDateFor($date, $user, $format) : $this->formatter->userDate($date, $format)) : '';
     }
 
     public function userFormatDatetime(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE_TIME, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userDateTime($date, $format, $user) : '';
+        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? ($user instanceof UserTimeZoneAwareInterface ? $this->formatter->userDateTimeFor($date, $user, $format) : $this->formatter->userDateTime($date, $format)) : '';
     }
 
     public function userFormatTime(DateTimeInterface|string|int|null $date, string $format = DateFormatter::TIME, ?UserTimeZoneAwareInterface $user = null): string
     {
-        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? $this->formatter->userTime($date, $format, $user) : '';
+        return ($date = $this->toDate($date)) instanceof DateTimeInterface ? ($user instanceof UserTimeZoneAwareInterface ? $this->formatter->userTimeFor($date, $user, $format) : $this->formatter->userTime($date, $format)) : '';
     }
 
     public function calendarFormatDate(DateTimeInterface|string|int|null $date, string $format = DateFormatter::DATE): string

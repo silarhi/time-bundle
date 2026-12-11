@@ -20,12 +20,13 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 
 /**
  * The zone of the user entity (UserTimeZoneAwareInterface): the logged-in user for resolve(), read from the security
- * token, any user for resolveForUser(). Without symfony/security-core nobody is logged in, and resolve() gives null.
+ * token, any user for resolveForUser(). A null token storage (no symfony/security-core): nobody is logged in, and
+ * resolve() gives null.
  */
 final readonly class UserTimeZoneResolver implements UserTimeZoneResolverInterface
 {
     public function __construct(
-        private ?TokenStorageInterface $tokenStorage = null,
+        private ?TokenStorageInterface $tokenStorage,
     ) {
     }
 

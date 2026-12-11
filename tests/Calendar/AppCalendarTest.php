@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\Zone\TimeZones;
+use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 use Symfony\Component\Clock\MockClock;
 
 final class AppCalendarTest extends TestCase
@@ -28,7 +29,7 @@ final class AppCalendarTest extends TestCase
     #[DataProvider('instants')]
     public function testTheAppDayOfAnInstant(string $instant, string $day): void
     {
-        $calendar = new AppCalendar(new TimeZones('Europe/Paris'), new MockClock($instant));
+        $calendar = new AppCalendar(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), new MockClock($instant));
 
         self::assertSame($day, $calendar->today()->format('Y-m-d'));
         self::assertSame($day, $calendar->dayOf(new DateTimeImmutable($instant))->format('Y-m-d'));
@@ -50,7 +51,7 @@ final class AppCalendarTest extends TestCase
     #[DataProvider('days')]
     public function testTheStartAndTheEndOfAnAppDay(string $day, string $start, string $end): void
     {
-        $calendar = new AppCalendar(new TimeZones('Europe/Paris'), new MockClock());
+        $calendar = new AppCalendar(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), new MockClock());
         $utc = new DateTimeZone('UTC');
 
         self::assertSame($start, $calendar->startOfDay(new DateTimeImmutable($day))->setTimezone($utc)->format('Y-m-d H:i:s'));
