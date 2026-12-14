@@ -1,11 +1,11 @@
 ---
 title: Keeping it consistent
-description: PHPStan rules that refuse a date read from the system clock, a zone named in the code and a zone-less IntlDateFormatter, and a CI check for the Twig date filters.
+description: PHPStan rules that refuse a date read from the system clock, a zone named in the code and a zone-less IntlDateFormatter, and twig-cs-fixer rules that refuse the date filters of Twig.
 sidebar:
     order: 6
 ---
 
-Once an app has moved its dates, three checks keep it there: PHPStan for the PHP, a `git grep` for the templates, and
+Once an app has moved its dates, three checks keep it there: PHPStan for the PHP, twig-cs-fixer for the templates, and
 the test suite run in [a zone far from UTC](/guides/testing/#run-the-suite-in-a-zone-far-from-utc).
 
 ## PHPStan
@@ -54,8 +54,45 @@ parameters:
 
 ## Templates
 
-PHPStan does not read Twig: a `git grep` refuses a date filter that is not of its kind. Run it in CI next to the
-tests:
+PHPStan does not read Twig: the bundle ships [twig-cs-fixer](https://github.com/VincentLanglet/Twig-CS-Fixer) rules
+(3.6+) for the templates. They lint and fix nothing, and twig-cs-fixer skips such rules without a word until the config
+allows them:
+
+```php
+// .twig-cs-fixer.php
+use Silarhi\TimeBundle\TwigCsFixer\TimeStandard;
+use TwigCsFixer\Config\Config;
+use TwigCsFixer\Ruleset\Ruleset;
+use TwigCsFixer\Standard\TwigCsFixer;
+
+$ruleset = new Ruleset();
+$ruleset->addStandard(new TwigCsFixer());
+$ruleset->addStandard(new TimeStandard());
+// or one by one, with addRule(): PhpZoneFilterRule, ClocklessDateRule
+
+return (new Config())
+    ->setRuleset($ruleset)
+    ->allowNonFixableRules();
+```
+
+| Rule                | Reports                                                                                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PhpZoneFilterRule` | the `date` filter of Twig, `format_date`, `format_datetime` and `format_time` of twig/intl-extra: they format in Twig's zone, PHP's unless `twig.date.timezone` sets one                                       |
+| `ClocklessDateRule` | `date()`, `date('-90 days')`, `'today'\|app_format_date`, `'now'\|date_modify('+1 day')`: a date read from the system clock, which a test cannot freeze, in PHP's zone; `app_today()` gives the day of the app |
+
+An absolute date (`'2026-12-11'|calendar_format_date`, `date('2026-12-11')`) and a date given by the controller
+(`date(post.publishedAt)`) are not reported. Twig has no `now`: the controller passes it, read from the clock.
+
+A template that keeps a filter on purpose, such as a timestamp, which has no zone, ignores the rule on its line:
+
+```twig
+{# twig-cs-fixer-disable-next-line PhpZoneFilter.date #}
+{{ post.publishedAt|date('U') }}
+```
+
+`PhpZoneFilter` alone ignores every filter of the rule, `ClocklessDate` the other rule.
+
+Without twig-cs-fixer, a `git grep` in CI refuses the same filters:
 
 ```yaml
 # .github/workflows/ci.yml

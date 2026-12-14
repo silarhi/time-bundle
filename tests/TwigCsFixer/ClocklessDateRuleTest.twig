@@ -1,0 +1,13 @@
+{{ date()|app_format_date }}
+{{ date('now')|user_format_datetime }}
+{{ date(date: '-90 days')|app_format_date }}
+{{ 'today'|app_format_date }}
+{{ 'next monday'|calendar_format_date }}
+{{ 'now'|date_modify('+1 day')|iso_datetime }}
+{{ '10:00'|user_format_time }}
+{% if date('2026-12-11') < date(post.publishedAt) %}ok{% endif %}
+{{ '2026-12-11'|calendar_format_date }}
+{{ '@1765445400'|iso_datetime }}
+{{ post.publishedAt|date_modify('+1 day')|app_format_date }}
+{{ 'now'|upper }}
+{{ app_today()|calendar_format_date }}

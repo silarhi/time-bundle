@@ -11,7 +11,8 @@ apps, Airbus MMS and Docland, by-night.fr and offre-parrainages.fr.
   and `DateFormatter` work without a container, and a kernel that loads `TimeBundle` has `config`,
   `dependency-injection` and `http-kernel` (dev dependencies, `conflict` below 6.4)
 - Optional, wired when installed: Twig 3, Form, EasyAdmin 4.10+ / 5, security-core, Serializer (`serializer` bundle on 8.2+, `framework.serializer` before),
-  DoctrineBundle; `TimeZoneShift` needs DBAL 3.6+, `doctrine_utc_types` DBAL 4.5+ (its UTC types)
+  DoctrineBundle; `TimeZoneShift` needs DBAL 3.6+, `doctrine_utc_types` DBAL 4.5+ (its UTC types); twig-cs-fixer 3.6+
+  for the rules of `TwigCsFixer/`
 - No PHP 8.3+ syntax: untyped class constants, `(new X())->`, no readonly anonymous class
 
 ## Repository Structure
@@ -33,6 +34,8 @@ src/
 ├── PHPStan/         # the rules of extension.neon (extra.phpstan, each off until its silarhiTime switch): ClocklessDateRule, ClocklessFunctionRule,
 │                    #   ClockMidnightRule, TimeZoneNameRule, IntlDateFormatterTimeZoneRule; the bundle runs them on its own src/ (allRules)
 │                    #   ExtensionTest runs PHPStan on the switches; the fixer and lint-staged use --path-mode=intersection
+├── TwigCsFixer/     # node rules (lint only, so allowNonFixableRules()): PhpZoneFilterRule, ClocklessDateRule (reuses
+│                    #   PHPStan\RelativeDate); TimeStandard holds them; tests lint the .twig next to each test
 ├── EasyAdmin/       # TimeZoneFieldConfigurator: the zone of each date field from its Doctrine type
 ├── Form/            # Extension/DateTimeTypeExtension (user zone), Type/AppDayType
 ├── Doctrine/        # Migration/TimeZoneShift (PostgreSQL, MySQL, MariaDB)

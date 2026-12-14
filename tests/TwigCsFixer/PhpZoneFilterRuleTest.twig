@@ -1,0 +1,11 @@
+{{ post.publishedAt|date('d/m/Y H:i') }}
+{{ post.publishedAt|date('d/m/Y', 'Europe/Paris') }}
+{{ post.publishedAt|format_date('short') }}
+{{ post.publishedAt|format_datetime(timezone: 'UTC') }}
+{% set hour = post.publishedAt|format_time %}
+{{ post.publishedAt|app_format_datetime }}
+{{ post.publishedAt|user_format_date('dd/MM/yyyy') }}
+{{ invoice.dueOn|calendar_format_date }}
+{{ post.publishedAt|iso_datetime }}
+{{ post.title|upper }}
+{{ date(post.publishedAt) > date(post.updatedAt) ? 'old' }}

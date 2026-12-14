@@ -51,6 +51,8 @@
 - **PHPStan rules**: registered by phpstan/extension-installer and off until `silarhiTime.allRules`, they refuse a date
   read from the system clock, midnight of now in PHP's zone, a zone named in the code and an `IntlDateFormatter`
   without a zone
+- **twig-cs-fixer rules**: `TimeStandard` refuses the date filters of Twig, which format in PHP's zone, and a date read
+  from the system clock in a template
 - **Fails loudly**: a zone PHP does not know throws, it never shows a date in another zone
 - **Light**: `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed
 
@@ -100,7 +102,7 @@ Everything else is on **[time-bundle.silarhi.dev](https://time-bundle.silarhi.de
 - [Installation](https://time-bundle.silarhi.dev/getting-started/installation/) and [the kinds of dates](https://time-bundle.silarhi.dev/getting-started/kinds-of-dates/)
 - [Twig](https://time-bundle.silarhi.dev/guides/twig/), [PHP](https://time-bundle.silarhi.dev/guides/php/) and [forms](https://time-bundle.silarhi.dev/guides/forms/) (EasyAdmin included)
 - [A user time zone](https://time-bundle.silarhi.dev/guides/user-time-zone/), [EasyAdmin](https://time-bundle.silarhi.dev/guides/forms/#easyadmin)
-- [Moving to UTC storage](https://time-bundle.silarhi.dev/guides/utc-storage/), [keeping it consistent](https://time-bundle.silarhi.dev/guides/consistency/) (PHPStan rules)
+- [Moving to UTC storage](https://time-bundle.silarhi.dev/guides/utc-storage/), [keeping it consistent](https://time-bundle.silarhi.dev/guides/consistency/) (PHPStan and twig-cs-fixer rules)
 - [Testing](https://time-bundle.silarhi.dev/guides/testing/)
 - Reference: [configuration](https://time-bundle.silarhi.dev/reference/configuration/), [Twig](https://time-bundle.silarhi.dev/reference/twig/), [services](https://time-bundle.silarhi.dev/reference/services/)
 
