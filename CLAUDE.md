@@ -23,7 +23,8 @@ src/
 │                    #   UserTimeZoneResolverInterface and UserTimeZoneResolver (the security token)
 ├── Clock/           # NativeClock: the system clock, when the app has no "clock" service (no symfony/clock)
 ├── DependencyInjection/ # CheckUserTimeZoneResolverPass: refuses a user_timezone_resolver that is not one; ClockPass:
-│                    #   the "clock" of the app in place of NativeClock when it has one
+│                    #   the "clock" of the app in place of NativeClock when it has one;
+│                    #   MockUserTimeZoneResolverPass: wraps the resolver in MockUserTimeZoneResolver (framework.test)
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay(); get(), set by TimeBundle::boot()
 ├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names or ICU patterns
 ├── Twig/            # TimeExtension
@@ -83,4 +84,5 @@ Lightweight tag `vX.Y.Z` on `origin/main` once CI is green, with a GitHub releas
 
 ## Changelog
 
-`CHANGELOG.md`: entries go under the next version (`## [0.2.0] - Unreleased`), never under `[Unreleased]`.
+`CHANGELOG.md`: entries go under the next version (`## [X.Y.Z] - Unreleased`, link
+`[X.Y.Z]: …/compare/vA.B.C...vX.Y.Z`), never under `[Unreleased]`.

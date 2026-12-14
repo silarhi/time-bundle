@@ -76,7 +76,7 @@
     },
     "suggest": {
         "doctrine/dbal": "TimeZoneShift: the SQL that moves stored instants from one zone to another (PostgreSQL, MySQL, MariaDB)",
-        "doctrine/doctrine-bundle": "doctrine_utc_types: datetime and datetime_immutable stored in UTC (DBAL 4.3+, which has the UTC types)",
+        "doctrine/doctrine-bundle": "doctrine_utc_types: datetime and datetime_immutable stored in UTC (DBAL 4.5+, which has the UTC types)",
         "easycorp/easyadmin-bundle": "The date fields of EasyAdmin in the zone of their kind, without a timezone on each field",
         "phpstan/phpstan": "PHPStan rules (registered by phpstan/extension-installer, off until silarhiTime.allRules) that refuse a date read from the system clock, a zone named in the code and a zone-less IntlDateFormatter",
         "phpunit/phpunit": "TimeZoneExtension and #[WithTimeZone] (PHP's zone for a run or a test), mockUserTimeZone() in kernel tests, assertSameInstant() and assertCalendarDate()",
