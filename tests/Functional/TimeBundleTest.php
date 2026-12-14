@@ -40,7 +40,9 @@ use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
@@ -68,6 +70,7 @@ final class TimeBundleTest extends TestCase
     {
         date_default_timezone_set('UTC');
         AppCalendar::set(null);
+        Clock::set(new NativeClock());
 
         // FrameworkBundle 6.4 registers its error handler when the kernel boots, 7.x no longer does
         $handler = set_exception_handler(null);
@@ -101,6 +104,28 @@ final class TimeBundleTest extends TestCase
 
         $kernel->shutdown();
         self::assertSame($calendar, AppCalendar::get());
+    }
+
+    public function testTheCalendarReadsTheClockOfTheApp(): void
+    {
+        Clock::set(new MockClock('2026-12-11 23:30 UTC'));
+        $kernel = new TestKernel(['app_timezone' => 'Europe/Paris']);
+        $kernel->boot();
+
+        self::assertSame('2026-12-12', AppCalendar::get()->today()->format('Y-m-d'));
+        $kernel->shutdown();
+    }
+
+    public function testWithoutAClockServiceTheCalendarReadsTheSystemClock(): void
+    {
+        $kernel = new TestKernel(['app_timezone' => 'UTC'], withClock: false);
+        $kernel->boot();
+
+        $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(ContainerInterface::class, $container);
+        self::assertFalse($container->has('clock'));
+        self::assertSame((new NativeClock())->now()->format('Y-m-d'), AppCalendar::get()->today()->format('Y-m-d'));
+        $kernel->shutdown();
     }
 
     public function testTheDefaultsChangeNothingStored(): void

@@ -77,6 +77,7 @@
         "easycorp/easyadmin-bundle": "The date fields of EasyAdmin in the zone of their kind, without a timezone on each field",
         "phpstan/phpstan": "PHPStan rules (registered by phpstan/extension-installer, off until silarhiTime.allRules) that refuse a date read from the system clock, a zone named in the code and a zone-less IntlDateFormatter",
         "phpunit/phpunit": "TimeZoneExtension and #[WithTimeZone] (PHP's zone for a run or a test), mockUserTimeZone() in kernel tests, assertSameInstant() and assertCalendarDate()",
+        "symfony/clock": "The clock AppCalendar reads, which tests can mock (ClockSensitiveTrait); without it, the system clock",
         "symfony/form": "A date-time field shown in the user zone, AppDayType for an instant typed as a day",
         "symfony/framework-bundle": "Register Silarhi\\TimeBundle\\TimeBundle to wire the services, Twig filters and form types (optional: TimeZones, AppCalendar and DateFormatter work without a container)",
         "symfony/security-core": "UserTimeZoneResolver reads the zone of the logged-in user (UserTimeZoneAwareInterface)",

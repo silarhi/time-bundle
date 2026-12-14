@@ -31,6 +31,7 @@ use Override;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
 use Silarhi\TimeBundle\DependencyInjection\CheckUserTimeZoneResolverPass;
 use Silarhi\TimeBundle\DependencyInjection\MockUserTimeZoneResolverPass;
+use Silarhi\TimeBundle\DependencyInjection\SystemClockPass;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Extension\DateTimeTypeExtension;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
@@ -70,6 +71,7 @@ final class TimeBundle extends AbstractBundle
         $container->addCompilerPass(new CheckUserTimeZoneResolverPass());
         // After the check, which reads the resolver of the app
         $container->addCompilerPass(new MockUserTimeZoneResolverPass());
+        $container->addCompilerPass(new SystemClockPass());
     }
 
     #[Override]
@@ -165,8 +167,10 @@ final class TimeBundle extends AbstractBundle
         $services->alias(UserTimeZoneResolverInterface::class, $userTimeZoneResolver ?? UserTimeZoneResolver::class);
         $services->set(TimeZones::class)
             ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneResolverInterface::class)]);
+        // The clock service of the app, replaced by the system clock without one (SystemClockPass)
+        $services->alias(SystemClockPass::CLOCK, 'clock');
         $services->set(AppCalendar::class)
-            ->args([service(TimeZones::class), service('clock')]);
+            ->args([service(TimeZones::class), service(SystemClockPass::CLOCK)]);
         // For AppCalendar::get(), set when the kernel boots
         $services->alias(self::APP_CALENDAR, AppCalendar::class)
             ->public();

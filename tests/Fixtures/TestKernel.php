@@ -18,6 +18,7 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use function md5;
 
 use Override;
+use Psr\Clock\ClockInterface as PsrClockInterface;
 
 use function serialize;
 
@@ -28,7 +29,10 @@ use stdClass;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
 
@@ -40,11 +44,32 @@ final class TestKernel extends Kernel
 
     /**
      * @param array<string, mixed>|null $timeConfig null: without the Time Bundle
+     * @param bool                      $withClock  false: without the clock service, as without symfony/clock
      */
     public function __construct(
         private readonly ?array $timeConfig = ['app_timezone' => 'Europe/Paris'],
+        private readonly bool $withClock = true,
     ) {
         parent::__construct('test', false);
+    }
+
+    #[Override]
+    protected function build(ContainerBuilder $container): void
+    {
+        if ($this->withClock) {
+            return;
+        }
+
+        // What Symfony does without symfony/clock, before the passes of the bundles
+        $container->addCompilerPass(new class implements CompilerPassInterface {
+            #[Override]
+            public function process(ContainerBuilder $container): void
+            {
+                $container->removeDefinition('clock');
+                $container->removeAlias(ClockInterface::class);
+                $container->removeAlias(PsrClockInterface::class);
+            }
+        }, PassConfig::TYPE_BEFORE_OPTIMIZATION, 100);
     }
 
     #[Override]
@@ -61,7 +86,7 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/silarhi-time-bundle/' . md5(serialize($this->timeConfig)) . '/cache';
+        return sys_get_temp_dir() . '/silarhi-time-bundle/' . md5(serialize([$this->timeConfig, $this->withClock])) . '/cache';
     }
 
     #[Override]

@@ -19,6 +19,8 @@ Every service is private, with its class as id: inject it by type.
 | `MockUserTimeZoneResolver`  | the test environment (`framework.test`)                  | wraps the resolver, for [`mockUserTimeZone()`](/guides/testing/#mock-the-zone-of-the-users) |
 | `TimeZoneFieldConfigurator` | EasyAdmin is installed                                   | `ea.field_configurator` (priority 100)                                                      |
 
+`AppCalendar` reads the `clock` service of symfony/clock, which tests can mock; without it, the system clock.
+
 `UserTimeZoneResolverInterface` is an autowiring alias of the resolver: `UserTimeZoneResolver`, or the service of
 [`user_timezone_resolver`](/reference/configuration/).
 
