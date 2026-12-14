@@ -42,8 +42,9 @@ use Symfony\Component\HttpKernel\KernelInterface;
  *         <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension"/>
  *     </extensions>
  *
- * Its parameters: "timezone", PHP's zone for the run whatever the configuration (a zone far from UTC, where the code
- * that leans on the php.ini fails at once); "app_timezone", the app zone of an app without a kernel.
+ * Without Symfony, its parameters "app_timezone" and "system_timezone" (UTC by default) are the configuration; with a
+ * kernel, they replace its zones. "timezone": PHP's zone for the run whatever the configuration (a zone far from UTC,
+ * where the code that leans on the php.ini fails at once).
  */
 final class TimeZoneExtension implements Extension
 {
@@ -83,23 +84,23 @@ final class TimeZoneExtension implements Extension
     }
 
     /**
-     * The configuration of the kernel of the app, its app zone replaced by the app_timezone parameter when given;
-     * null without either.
+     * The configuration of the kernel of the app, its zones replaced by the app_timezone and system_timezone
+     * parameters when given; without a kernel, those of the parameters; null without either.
      *
      * @param class-string<KernelInterface>|null $kernelClass
+     *
+     * @throws LogicException when system_timezone is given without a kernel nor app_timezone
      */
     private static function configuration(ParameterCollection $parameters, ?string $kernelClass): ?TimeConfiguration
     {
         $configuration = null !== $kernelClass ? self::read($kernelClass) : null;
-        if (!$parameters->has('app_timezone')) {
-            return $configuration;
+        $appTimeZone = $parameters->has('app_timezone') ? $parameters->get('app_timezone') : $configuration?->appTimeZone;
+        $systemTimeZone = $parameters->has('system_timezone') ? $parameters->get('system_timezone') : $configuration?->systemTimeZone;
+        if (null === $appTimeZone) {
+            return null !== $systemTimeZone ? throw new LogicException('The system_timezone parameter of TimeZoneExtension needs the app_timezone parameter, or the kernel of the app.') : null;
         }
 
-        $appTimeZone = $parameters->get('app_timezone');
-
-        return $configuration instanceof TimeConfiguration
-            ? new TimeConfiguration($appTimeZone, $configuration->systemTimeZone, $configuration->setPhpTimeZone, $configuration->locale, $configuration->formats)
-            : new TimeConfiguration($appTimeZone);
+        return new TimeConfiguration($appTimeZone, $systemTimeZone ?? 'UTC', $configuration->setPhpTimeZone ?? false, $configuration?->locale, $configuration->formats ?? []);
     }
 
     /**

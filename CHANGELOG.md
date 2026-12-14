@@ -20,6 +20,8 @@
   optional (`createAppCalendar(clock: $clock)`, `createDateFormatter()`), `createTimeZones()` takes the system zone,
   and `createAppCalendar()` reads Symfony's global clock unless given one; `TimeConfiguration` holds the configuration
   of the run
+- The `system_timezone` parameter of `TimeZoneExtension`, next to `app_timezone`: the zones of a run with PHPUnit
+  alone, which replace those of the configuration in a Symfony app
 - The parameters `silarhi_time.set_php_timezone`, `silarhi_time.locale` and `silarhi_time.formats`
 
 ## [0.2.0] - 2026-12-14

@@ -5,9 +5,11 @@ sidebar:
     order: 7
 ---
 
-## Read the configuration of the app
+## Set up
 
-Register the extension in `phpunit.xml`:
+Register the extension in `phpunit.xml`. The zones are written once, where the project already keeps them.
+
+### In a Symfony app
 
 ```xml
 <!-- phpunit.xml.dist -->
@@ -16,26 +18,36 @@ Register the extension in `phpunit.xml`:
 </extensions>
 ```
 
-When the run starts, it boots the kernel of the app once, the `KERNEL_CLASS` that `KernelTestCase` reads (in
-`APP_ENV`, else `test`), and reads its `silarhi_time` configuration: neither `phpunit.xml` nor the tests repeat it.
+Nothing else: when the run starts, the extension boots the kernel of the app once, the `KERNEL_CLASS` that
+`KernelTestCase` reads (in `APP_ENV`, else `test`), and reads its `silarhi_time` configuration, `when@test` included.
 
-- Each test has `AppCalendar::get()` in the app zone from its `setUp()` on, the calendar of the code that gets no
-  service (an entity, an enum), on Symfony's global clock: `ClockSensitiveTrait::mockTime()` moves its days too
-  (without symfony/clock, the system clock). A kernel booted in the test replaces it, and gives it back when it shuts
-  down.
-- With [`set_php_timezone`](/guides/utc-storage/), the run is in the system zone, as the kernel sets it when it
-  boots: a test without a kernel, and a data provider, run in the zone of the app's code. A kernel booted in a test
-  gives PHP's zone back when it shuts down.
-- [`TimeServicesTrait`](#build-the-services-by-hand) builds the services of that configuration.
+### With PHPUnit alone
 
-An app without a kernel, or without the bundle, gives its app zone instead; given with a kernel, it wins over the
-configuration:
+A library, or an app without the bundle's kernel, gives its zones to the extension: the system zone is UTC unless
+given.
 
 ```xml
-<bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
-    <parameter name="app_timezone" value="Europe/Paris"/>
-</bootstrap>
+<!-- phpunit.xml.dist -->
+<extensions>
+    <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
+        <parameter name="app_timezone" value="Europe/Paris"/>
+        <parameter name="system_timezone" value="UTC"/>
+    </bootstrap>
+</extensions>
 ```
+
+In a Symfony app, the two parameters replace the zones of the configuration.
+
+### What a test gets
+
+- `AppCalendar::get()` in the app zone from its `setUp()` on, the calendar of the code that gets no service (an
+  entity, an enum), on Symfony's global clock: `ClockSensitiveTrait::mockTime()` moves its days too (without
+  symfony/clock, the system clock). A kernel booted in the test replaces it, and gives it back when it shuts down.
+- With [`set_php_timezone`](/guides/utc-storage/), the run in the system zone, as the kernel sets it when it boots:
+  a test without a kernel, and a data provider, run in the zone of the app's code. A kernel booted in a test gives
+  PHP's zone back when it shuts down.
+- [`TimeServicesTrait`](#build-the-services-by-hand) builds the services of those zones, and in a Symfony app of its
+  locale and formats.
 
 ## Run the suite in a zone far from UTC
 
@@ -135,9 +147,9 @@ final class OfferPublisherTest extends TestCase
 What `createTimeZones()`, `createAppCalendar()` and `createDateFormatter()` are not given comes from the configuration
 the extension read: the app and system zones, the locale and the formats. Give a value to test another one:
 `createTimeZones(userTimeZone: 'Asia/Tokyo')` makes every user read in Tokyo, `createAppCalendar('America/New_York')`
-counts the days of New York. `createAppCalendar()` reads Symfony's global clock unless given one. Without the
-extension, give the app zone (and the locale of `createDateFormatter()`); the system zone is then UTC, and the formats
-the defaults. In a `KernelTestCase`, take the services from the container instead: they follow the configuration.
+counts the days of New York. `createAppCalendar()` reads Symfony's global clock unless given one. Without a
+kernel, the locale of `createDateFormatter()` is PHP's default and the formats are the defaults; without the extension,
+give the app zone too. In a `KernelTestCase`, take the services from the container instead: they follow the configuration.
 
 ## Assert dates
 

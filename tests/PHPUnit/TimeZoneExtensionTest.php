@@ -121,6 +121,34 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame('UTC', TimeConfiguration::get()->systemTimeZone);
     }
 
+    public function testWithoutAKernelTheZonesOfTheParameters(): void
+    {
+        TimeZoneExtension::subscribers(ParameterCollection::fromArray(['app_timezone' => 'Europe/Paris', 'system_timezone' => 'Europe/London']));
+
+        self::assertSame('Europe/Paris', TimeConfiguration::get()->appTimeZone);
+        self::assertSame('Europe/London', TimeConfiguration::get()->systemTimeZone);
+        // The parameters set no zone for the run: "timezone" does
+        self::assertSame('UTC', date_default_timezone_get());
+    }
+
+    public function testTheSystemZoneOfTheParameterWinsOverTheConfiguration(): void
+    {
+        TimeZoneExtension::subscribers(ParameterCollection::fromArray(['system_timezone' => 'Europe/London']), AppKernel::class);
+
+        self::assertSame('America/New_York', TimeConfiguration::get()->appTimeZone);
+        self::assertSame('Europe/London', TimeConfiguration::get()->systemTimeZone);
+        // set_php_timezone of the configuration, on the system zone of the parameter
+        self::assertSame('Europe/London', date_default_timezone_get());
+    }
+
+    public function testWithoutAKernelTheSystemZoneNeedsTheAppZone(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('The system_timezone parameter of TimeZoneExtension needs the app_timezone parameter, or the kernel of the app.');
+
+        TimeZoneExtension::subscribers(ParameterCollection::fromArray(['system_timezone' => 'Europe/London']));
+    }
+
     public function testWithoutAKernelNorTheParameterNoConfiguration(): void
     {
         TimeZoneExtension::subscribers(ParameterCollection::fromArray([]));
