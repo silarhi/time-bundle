@@ -68,6 +68,10 @@
 composer require silarhi/time-bundle
 ```
 
+The Flex recipe creates the configuration. Until [it is merged](https://github.com/symfony/recipes-contrib/pull/2148),
+or without Flex, create it before `composer require` (and register the bundle without Flex,
+[see the docs](https://time-bundle.silarhi.dev/getting-started/installation/)):
+
 ```yaml
 # config/packages/silarhi_time.yaml
 silarhi_time:
