@@ -40,7 +40,7 @@ A date string relative to now (`'today'`, `'-90 days'`, `'10:00'`, `'next monday
 argument does, written in place or held in a constant (`new DateTimeImmutable(self::PERIOD)`); an absolute one
 (`'2026-12-11'`, `'@1765445400'`) does not. `silarhiTime.midnight` only reports midnight taken straight from a clock:
 `setTime(0, 0)` on a date that is already a day is no mistake. A zone read from a
-variable or a constant (`TimeZones::SYSTEM`) is not reported, nor a formatter given one.
+variable or a constant (`$this->timeZones->system()`) is not reported, nor a formatter given one.
 
 An app that moves step by step turns on the rules it is ready for (`allRules: true, intlZone: false`), or ignores an
 identifier where it has not moved yet, such as its tests, which build dates from literals on purpose:

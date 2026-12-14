@@ -15,7 +15,12 @@ namespace Silarhi\TimeBundle\PHPUnit;
 
 use function class_exists;
 use function date_default_timezone_set;
+use function get_debug_type;
+use function interface_exists;
+use function is_a;
+use function is_string;
 
+use LogicException;
 use Override;
 use PHPUnit\Runner\Extension\Extension;
 use PHPUnit\Runner\Extension\Facade;
@@ -26,15 +31,19 @@ use Silarhi\TimeBundle\Clock\NativeClock;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 use Symfony\Component\Clock\Clock;
+use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
- * PHP's zone for the whole run (parameter "timezone"), and the #[WithTimeZone] of each test:
+ * The zones of a run, read from the silarhi_time configuration of the app: its kernel (KERNEL_CLASS, as KernelTestCase
+ * finds it) boots once when the run starts. Each test then has AppCalendar::get() in the app zone, PHP runs in the
+ * system zone with set_php_timezone, and TimeServicesTrait builds the services of that configuration.
  *
  *     <extensions>
- *         <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
- *             <parameter name="timezone" value="Pacific/Kiritimati"/>
- *         </bootstrap>
+ *         <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension"/>
  *     </extensions>
+ *
+ * Its parameters: "timezone", PHP's zone for the run whatever the configuration (a zone far from UTC, where the code
+ * that leans on the php.ini fails at once); "app_timezone", the app zone of an app without a kernel.
  */
 final class TimeZoneExtension implements Extension
 {
@@ -46,26 +55,97 @@ final class TimeZoneExtension implements Extension
     }
 
     /**
-     * Sets the zone of the run, and gives the subscribers of #[WithTimeZone].
+     * Reads the configuration, sets the zone of the run, and gives the subscribers of #[WithTimeZone].
+     *
+     * @param class-string<KernelInterface>|null $kernelClass by default KERNEL_CLASS
      *
      * @return array{ApplyTimeZoneSubscriber, RestoreTimeZoneSubscriber}
      *
      * @internal
      */
-    public static function subscribers(ParameterCollection $parameters): array
+    public static function subscribers(ParameterCollection $parameters, ?string $kernelClass = null): array
     {
-        if ($parameters->has('timezone')) {
-            date_default_timezone_set(TimeZones::create($parameters->get('timezone'))->getName());
+        $configuration = self::configuration($parameters, $kernelClass ?? self::kernelClass());
+        TimeConfiguration::set($configuration);
+
+        $timeZone = $parameters->has('timezone') ? $parameters->get('timezone') : null;
+        if (null === $timeZone && true === $configuration?->setPhpTimeZone) {
+            // As the kernel sets it when it boots: the tests without a kernel run in the zone of the app's code
+            $timeZone = $configuration->systemTimeZone;
+        }
+        if (null !== $timeZone) {
+            date_default_timezone_set(TimeZones::create($timeZone)->getName());
         }
 
-        $switcher = new TimeZoneSwitcher($parameters->has('app_timezone') ? self::calendar($parameters->get('app_timezone')) : null);
+        $switcher = new TimeZoneSwitcher($configuration instanceof TimeConfiguration ? self::calendar($configuration) : null);
 
         return [new ApplyTimeZoneSubscriber($switcher), new RestoreTimeZoneSubscriber($switcher)];
     }
 
-    /** On Symfony's global clock, so that ClockSensitiveTrait::mockTime() moves its days too; without symfony/clock, the system clock */
-    private static function calendar(string $appTimeZone): AppCalendar
+    /**
+     * The configuration of the kernel of the app, its app zone replaced by the app_timezone parameter when given;
+     * null without either.
+     *
+     * @param class-string<KernelInterface>|null $kernelClass
+     */
+    private static function configuration(ParameterCollection $parameters, ?string $kernelClass): ?TimeConfiguration
     {
-        return new AppCalendar(new TimeZones($appTimeZone, new UserTimeZoneResolver(null)), class_exists(Clock::class) ? new Clock() : new NativeClock());
+        $configuration = null !== $kernelClass ? self::read($kernelClass) : null;
+        if (!$parameters->has('app_timezone')) {
+            return $configuration;
+        }
+
+        $appTimeZone = $parameters->get('app_timezone');
+
+        return $configuration instanceof TimeConfiguration
+            ? new TimeConfiguration($appTimeZone, $configuration->systemTimeZone, $configuration->setPhpTimeZone, $configuration->locale, $configuration->formats)
+            : new TimeConfiguration($appTimeZone);
+    }
+
+    /**
+     * Boots the kernel of the app as KernelTestCase does (APP_ENV, else "test"; APP_DEBUG, else on), and shuts it down;
+     * null when the app does not register the bundle.
+     *
+     * @param class-string<KernelInterface> $kernelClass
+     */
+    private static function read(string $kernelClass): ?TimeConfiguration
+    {
+        $environment = $_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? 'test';
+        $debug = $_ENV['APP_DEBUG'] ?? $_SERVER['APP_DEBUG'] ?? true;
+
+        $kernel = new $kernelClass(is_string($environment) ? $environment : 'test', (bool) $debug);
+        $kernel->boot();
+        try {
+            $container = $kernel->getContainer();
+
+            // An app that runs the extension without the bundle: #[WithTimeZone] and the zone of the run only
+            return $container->hasParameter('silarhi_time.app_timezone') ? TimeConfiguration::fromContainer($container) : null;
+        } finally {
+            $kernel->shutdown();
+        }
+    }
+
+    /**
+     * @return class-string<KernelInterface>|null
+     *
+     * @throws LogicException when KERNEL_CLASS names no kernel
+     */
+    private static function kernelClass(): ?string
+    {
+        $class = $_ENV['KERNEL_CLASS'] ?? $_SERVER['KERNEL_CLASS'] ?? null;
+        if (null === $class || !interface_exists(KernelInterface::class)) {
+            return null;
+        }
+        if (!is_string($class) || !is_a($class, KernelInterface::class, true)) {
+            throw new LogicException('KERNEL_CLASS names no kernel: ' . (is_string($class) ? $class : get_debug_type($class)));
+        }
+
+        return $class;
+    }
+
+    /** On Symfony's global clock, so that ClockSensitiveTrait::mockTime() moves its days too; without symfony/clock, the system clock */
+    private static function calendar(TimeConfiguration $configuration): AppCalendar
+    {
+        return new AppCalendar(new TimeZones($configuration->appTimeZone, new UserTimeZoneResolver(null), $configuration->systemTimeZone), class_exists(Clock::class) ? new Clock() : new NativeClock());
     }
 }

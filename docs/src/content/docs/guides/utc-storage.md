@@ -16,7 +16,7 @@ stored in UTC next to them. The Time Bundle can store every instant in UTC, what
 # config/packages/silarhi_time.yaml
 silarhi_time:
     app_timezone: Europe/Paris
-    system_timezone: true # PHP's zone is UTC when the kernel boots, whatever the php.ini
+    set_php_timezone: true # PHP's zone is the system zone, UTC, when the kernel boots, whatever the php.ini
     doctrine_utc_types: true # datetime and datetime_immutable are DBAL's UTC types (DBAL 4.5+)
     serializer_utc: true # the serializer writes RFC 3339 in UTC
 ```
@@ -24,7 +24,7 @@ silarhi_time:
 - `doctrine_utc_types` overrides the two types: the entities keep `Types::DATETIME_IMMUTABLE`, and the tables of
   other bundles (OAuth tokens, reset password requests) follow. The schema does not change:
   `doctrine:migrations:diff` gives nothing.
-- `system_timezone` makes a calendar value midnight UTC, and `new DateTimeImmutable('today')` the day in UTC: move
+- `set_php_timezone` makes a calendar value midnight UTC, and `new DateTimeImmutable('today')` the day in UTC: move
   "today" to [`AppCalendar::today()`](/getting-started/kinds-of-dates/#the-day-of-the-app) first.
 - `serializer_utc` changes the dates an API writes from `+01:00` to `Z`: the same instants, written differently.
   A field with its own `#[Context]` keeps it.

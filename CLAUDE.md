@@ -56,7 +56,7 @@ else is the site, [time-bundle.silarhi.dev](https://time-bundle.silarhi.dev), bu
 
 ## Rules
 
-- Nothing that changes stored data is on by default: `system_timezone`, `doctrine_utc_types` and `serializer_utc` go
+- Nothing that changes stored data is on by default: `set_php_timezone`, `doctrine_utc_types` and `serializer_utc` go
   together with a migration, in one release.
 - A calendar value is midnight in PHP's zone, as `date_immutable` reads it, and is never converted.
 - A zone that is set but wrong throws (`InvalidTimeZoneException`, through `TimeZones::create()`): only `null` falls

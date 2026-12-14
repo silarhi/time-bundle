@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Run by TimeZoneExtensionTest: the extension reads the configuration of the app from its kernel -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="../../../../vendor/autoload.php"
+         cacheResult="false"
+         executionOrder="default"
+>
+    <php>
+        <server name="KERNEL_CLASS" value="Silarhi\TimeBundle\Tests\Fixtures\AppKernel"/>
+    </php>
+
+    <testsuites>
+        <testsuite name="fixtures">
+            <file>ConfigurationTest.php</file>
+        </testsuite>
+    </testsuites>
+
+    <extensions>
+        <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension"/>
+    </extensions>
+</phpunit>

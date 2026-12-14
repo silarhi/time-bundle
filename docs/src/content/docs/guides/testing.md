@@ -1,43 +1,60 @@
 ---
 title: Testing
-description: Run the tests of a Symfony app in another time zone, pin the zone of a test, mock the zone of the users and assert instants and calendar dates.
+description: Read the time zones of a Symfony app in its tests, run them in another zone, pin the zone of a test, mock the zone of the users and assert instants and calendar dates.
 sidebar:
     order: 7
 ---
 
-## Run the suite in a zone far from UTC
+## Read the configuration of the app
 
-Code that leans on the `php.ini` of the machine passes on a CI in UTC and breaks in production. Run the suite in a zone
-14 hours away, where such code fails at once:
+Register the extension in `phpunit.xml`:
 
 ```xml
 <!-- phpunit.xml.dist -->
 <extensions>
-    <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
-        <parameter name="timezone" value="Pacific/Kiritimati"/>
-    </bootstrap>
+    <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension"/>
 </extensions>
 ```
 
-Without the `timezone` parameter, the extension keeps the `php.ini` zone and only applies `#[WithTimeZone]`. With
-[`system_timezone`](/guides/utc-storage/), a kernel that boots sets PHP's zone to UTC whatever the run says: the
-parameter then tests the code that runs before the kernel, and the commands and workers of other apps.
+When the run starts, it boots the kernel of the app once, the `KERNEL_CLASS` that `KernelTestCase` reads (in
+`APP_ENV`, else `test`), and reads its `silarhi_time` configuration: neither `phpunit.xml` nor the tests repeat it.
 
-## The calendar of a test without a kernel
+- Each test has `AppCalendar::get()` in the app zone from its `setUp()` on, the calendar of the code that gets no
+  service (an entity, an enum), on Symfony's global clock: `ClockSensitiveTrait::mockTime()` moves its days too
+  (without symfony/clock, the system clock). A kernel booted in the test replaces it, and gives it back when it shuts
+  down.
+- With [`set_php_timezone`](/guides/utc-storage/), the run is in the system zone, as the kernel sets it when it
+  boots: a test without a kernel, and a data provider, run in the zone of the app's code. A kernel booted in a test
+  gives PHP's zone back when it shuts down.
+- [`TimeServicesTrait`](#build-the-services-by-hand) builds the services of that configuration.
 
-`AppCalendar::get()`, the calendar of the code that gets no service (an entity, an enum), is set when a kernel boots.
-A unit test that reaches such code without one gets it from the extension, given the app zone:
+An app without a kernel, or without the bundle, gives its app zone instead; given with a kernel, it wins over the
+configuration:
 
 ```xml
 <bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
-    <parameter name="timezone" value="Pacific/Kiritimati"/>
     <parameter name="app_timezone" value="Europe/Paris"/>
 </bootstrap>
 ```
 
-Each test then has a calendar from its `setUp()` on, on Symfony's global clock, so `ClockSensitiveTrait::mockTime()`
-moves its days too (without symfony/clock, on the system clock). A kernel booted in the test replaces it, and gives it back when it
-shuts down.
+## Run the suite in a zone far from UTC
+
+Code that leans on the `php.ini` of the machine passes on a CI in UTC and breaks in production. The `timezone`
+parameter runs the suite in another zone, whatever the configuration says, such as one 14 hours away, where such code
+fails at once:
+
+```xml
+<bootstrap class="Silarhi\TimeBundle\PHPUnit\TimeZoneExtension">
+    <parameter name="timezone" value="Pacific/Kiritimati"/>
+</bootstrap>
+```
+
+The tests then run in that zone too: `new DateTimeImmutable('today')` in a test is the day in Kiritimati, not the day
+of the app, so a test that means a day of the app takes `AppCalendar::get()->today()`. The
+[PHPStan rules](/guides/consistency/) already find the code of `src/` that reads PHP's zone: the parameter is a net
+for what they cannot see, at the cost of those changes in the tests. With `set_php_timezone`, a kernel that boots
+sets PHP's zone to the system zone whatever the run says, until it shuts down: the parameter then tests the code that
+runs before the kernel.
 
 ## Pin the zone of a test
 
@@ -109,15 +126,18 @@ final class OfferPublisherTest extends TestCase
 
     public function testAnOfferEndsAtTheEndOfItsDay(): void
     {
-        $publisher = new OfferPublisher(self::createAppCalendar('Europe/Paris', new MockClock('2026-12-11 23:30 UTC')));
+        $publisher = new OfferPublisher(self::createAppCalendar(clock: new MockClock('2026-12-11 23:30 UTC')));
         // ...
     }
 }
 ```
 
-`createTimeZones()`, `createAppCalendar()` and `createDateFormatter()` take the app zone, as the configuration does;
-`createDateFormatter()` also its locale, the formats of the configuration and the zone every user reads in. In a
-`KernelTestCase`, take them from the container instead: they follow the configuration.
+What `createTimeZones()`, `createAppCalendar()` and `createDateFormatter()` are not given comes from the configuration
+the extension read: the app and system zones, the locale and the formats. Give a value to test another one:
+`createTimeZones(userTimeZone: 'Asia/Tokyo')` makes every user read in Tokyo, `createAppCalendar('America/New_York')`
+counts the days of New York. `createAppCalendar()` reads Symfony's global clock unless given one. Without the
+extension, give the app zone (and the locale of `createDateFormatter()`); the system zone is then UTC, and the formats
+the defaults. In a `KernelTestCase`, take the services from the container instead: they follow the configuration.
 
 ## Assert dates
 

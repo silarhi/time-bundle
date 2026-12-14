@@ -22,8 +22,11 @@ silarhi_time:
     # entity (UserTimeZoneAwareInterface)
     user_timezone_resolver: null
 
-    # PHP's zone is UTC when the kernel boots, whatever the php.ini
-    system_timezone: false
+    # The zone of storage, logs and what a machine reads (TimeZones::system())
+    system_timezone: UTC
+
+    # PHP's zone is system_timezone when the kernel boots, whatever the php.ini
+    set_php_timezone: false
 
     # datetime and datetime_immutable are DBAL's UTC types (DBAL 4.5+)
     doctrine_utc_types: false
@@ -47,7 +50,8 @@ A name of `formats` replaces the default of the same name, or adds one.
 
 ## The switches
 
-`system_timezone`, `doctrine_utc_types` and `serializer_utc` change how dates are stored and written: turn them on
+`set_php_timezone`, `doctrine_utc_types` and `serializer_utc` change how dates are stored and written: turn them on
 together, with the migration of the stored dates ([Moving to UTC storage](/guides/utc-storage/)).
-`doctrine_utc_types` throws a `LogicException` on a DBAL without the UTC types (before 4.5). With Symfony 8.2+, the
+`doctrine_utc_types` throws a `LogicException` on a DBAL without the UTC types (before 4.5), and needs
+`system_timezone: UTC`: the instants it stores are in UTC. With Symfony 8.2+, the
 serializer default goes to the `serializer` configuration, before it to `framework.serializer`.

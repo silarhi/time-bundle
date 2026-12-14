@@ -14,14 +14,59 @@ declare(strict_types=1);
 namespace Silarhi\TimeBundle\Tests\PHPUnit;
 
 use DateTimeImmutable;
+use LogicException;
+use Override;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\PHPUnit\TimeConfiguration;
 use Silarhi\TimeBundle\PHPUnit\TimeServicesTrait;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\NativeClock;
 
 final class TimeServicesTraitTest extends TestCase
 {
     use TimeServicesTrait;
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        TimeConfiguration::set(null);
+    }
+
+    public function testTheServicesOfTheConfiguration(): void
+    {
+        TimeConfiguration::set(new TimeConfiguration('Europe/Paris', 'America/New_York', false, 'fr', ['filename' => 'y-MM-dd_HHmmss']));
+
+        self::assertSame('Europe/Paris', self::createTimeZones()->app()->getName());
+        self::assertSame('America/New_York', self::createTimeZones()->system()->getName());
+        self::assertSame('Asia/Tokyo', self::createTimeZones(userTimeZone: 'Asia/Tokyo')->user()->getName());
+        self::assertSame('2026-12-12', self::createAppCalendar(clock: new MockClock('2026-12-11 23:30:00 UTC'))->today()->format('Y-m-d'));
+        self::assertSame('2026-12-12_003000', self::createDateFormatter()->appDateTime(new DateTimeImmutable('2026-12-11 23:30:00 UTC'), 'filename'));
+    }
+
+    public function testTheCalendarReadsTheGlobalClockByDefault(): void
+    {
+        Clock::set(new MockClock('2026-12-11 23:30:00 UTC'));
+        try {
+            self::assertSame('2026-12-12', self::createAppCalendar('Europe/Paris')->today()->format('Y-m-d'));
+        } finally {
+            Clock::set(new NativeClock());
+        }
+    }
+
+    public function testWithoutAConfigurationTheSystemZoneIsUtc(): void
+    {
+        self::assertSame('UTC', self::createTimeZones('Europe/Paris')->system()->getName());
+    }
+
+    public function testWithoutAConfigurationTheAppZoneIsNeeded(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('No silarhi_time configuration');
+
+        self::createTimeZones();
+    }
 
     public function testTheZonesOfTheAppAndOfEveryUser(): void
     {

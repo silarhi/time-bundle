@@ -31,6 +31,19 @@ final class TimeZonesTest extends TestCase
         self::assertSame('Europe/Paris', $zones->user()->getName());
     }
 
+    public function testTheSystemZoneOfTheConfiguration(): void
+    {
+        self::assertSame('Europe/Paris', (new TimeZones('Europe/Paris', new UserTimeZoneResolver(null), 'Europe/Paris'))->system()->getName());
+    }
+
+    public function testAnUnknownSystemZoneFailsLoudly(): void
+    {
+        $this->expectException(InvalidTimeZoneException::class);
+        $this->expectExceptionMessage('Unable to read the time zone "Etc/Mars"');
+
+        new TimeZones('Europe/Paris', new UserTimeZoneResolver(null), 'Etc/Mars');
+    }
+
     public function testAUserReadsInTheirOwnZone(): void
     {
         $zones = new TimeZones('Europe/Paris', new UserTimeZoneResolver(null));
