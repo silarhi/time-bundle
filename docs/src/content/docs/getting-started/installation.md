@@ -18,11 +18,28 @@ sidebar:
 
 ## Installation
 
+### With Symfony Flex
+
 ```bash
 composer require silarhi/time-bundle
 ```
 
-Without Symfony Flex, register the bundle:
+The recipe registers the bundle and creates `config/packages/silarhi_time.yaml`: set its `app_timezone` (see
+[Configuration](#configuration)).
+
+:::caution[Until the recipe is merged]
+The recipe is [in review](https://github.com/symfony/recipes-contrib/pull/2148). Until then, Flex registers the bundle
+but creates no configuration, so `composer require` stops at `cache:clear` on the missing `app_timezone`: create
+`config/packages/silarhi_time.yaml` ([Configuration](#configuration)) before running it.
+:::
+
+### Without Symfony Flex
+
+```bash
+composer require silarhi/time-bundle
+```
+
+Create `config/packages/silarhi_time.yaml` ([Configuration](#configuration)) and register the bundle:
 
 ```php
 // config/bundles.php
