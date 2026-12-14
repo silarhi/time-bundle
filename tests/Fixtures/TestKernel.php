@@ -29,6 +29,7 @@ use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
 
@@ -40,9 +41,11 @@ final class TestKernel extends Kernel
 
     /**
      * @param array<string, mixed>|null $timeConfig null: without the Time Bundle
+     * @param bool                      $clock      false: without the "clock" service, as without symfony/clock
      */
     public function __construct(
         private readonly ?array $timeConfig = ['app_timezone' => 'Europe/Paris'],
+        private readonly bool $clock = true,
     ) {
         parent::__construct('test', false);
     }
@@ -59,9 +62,20 @@ final class TestKernel extends Kernel
     }
 
     #[Override]
+    protected function build(ContainerBuilder $container): void
+    {
+        if ($this->clock) {
+            return;
+        }
+
+        // Before the passes of the bundles, as ServicesBundle does without symfony/clock
+        $container->addCompilerPass(new RemoveClockPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 100);
+    }
+
+    #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/silarhi-time-bundle/' . md5(serialize($this->timeConfig)) . '/cache';
+        return sys_get_temp_dir() . '/silarhi-time-bundle/' . md5(serialize([$this->timeConfig, $this->clock])) . '/cache';
     }
 
     #[Override]

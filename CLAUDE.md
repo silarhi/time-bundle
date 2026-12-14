@@ -20,12 +20,14 @@ apps, Airbus MMS and Docland, by-night.fr and offre-parrainages.fr.
 src/
 ├── Zone/            # TimeZones (the only place that names a zone), UserTimeZoneAwareInterface (the user entity),
 │                    #   UserTimeZoneResolverInterface and UserTimeZoneResolver (the security token)
-├── DependencyInjection/ # CheckUserTimeZoneResolverPass: refuses a user_timezone_resolver that is not one
+├── Clock/           # NativeClock: the system clock, when the app has no "clock" service (no symfony/clock)
+├── DependencyInjection/ # CheckUserTimeZoneResolverPass: refuses a user_timezone_resolver that is not one; ClockPass:
+│                    #   the "clock" of the app in place of NativeClock when it has one
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay(); get(), set by TimeBundle::boot()
 ├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names or ICU patterns
 ├── Twig/            # TimeExtension
 ├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers; app_timezone: the
-│                    #   AppCalendar::get() of each test, on Symfony's global clock),
+│                    #   AppCalendar::get() of each test, on Symfony's global clock, else NativeClock),
 │                    #   UserTimeZoneSensitiveTrait + MockUserTimeZoneResolver (wrapped in by
 │                    #   MockUserTimeZoneResolverPass when framework.test is on), DateAssertionsTrait, TimeServicesTrait
 ├── PHPStan/         # the rules of extension.neon (extra.phpstan, each off until its silarhiTime switch): ClocklessDateRule, ClocklessFunctionRule,

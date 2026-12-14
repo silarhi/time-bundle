@@ -28,7 +28,7 @@ use function strtolower;
 
 /**
  * new DateTimeImmutable(), new DateTime('today'): now read from the system clock, which a test cannot freeze, and a day
- * of PHP's zone, not of the app's.
+ * of PHP's zone, not of the app's. A clock (ClockInterface) may.
  *
  * @implements Rule<New_>
  */
@@ -43,7 +43,7 @@ final class ClocklessDateRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        if (!$node->class instanceof Name) {
+        if (!$node->class instanceof Name || ClockClass::isIn($scope)) {
             return [];
         }
 

@@ -24,8 +24,9 @@ $this->timeZones->forUser($recipient); // the zone of a given user, else the app
 
 ## AppCalendar
 
-Between instants and the days of the app. It reads "now" from the clock (`ClockInterface`), so a test freezes it with
-Symfony's `MockClock` or `ClockSensitiveTrait`.
+Between instants and the days of the app. It reads "now" from the clock (`ClockInterface`): the `clock` service of the
+app, so a test freezes it with Symfony's `MockClock` or `ClockSensitiveTrait`, else, without symfony/clock, the system
+clock.
 
 ```php
 use Silarhi\TimeBundle\Calendar\AppCalendar;

@@ -40,7 +40,9 @@ use Silarhi\TimeBundle\Tests\Fixtures\TestKernel;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
+use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
@@ -68,6 +70,7 @@ final class TimeBundleTest extends TestCase
     {
         date_default_timezone_set('UTC');
         AppCalendar::set(null);
+        Clock::set(new NativeClock());
 
         // FrameworkBundle 6.4 registers its error handler when the kernel boots, 7.x no longer does
         $handler = set_exception_handler(null);
@@ -89,6 +92,28 @@ final class TimeBundleTest extends TestCase
         $kernel->shutdown();
         $this->expectException(LogicException::class);
         AppCalendar::get();
+    }
+
+    public function testTheCalendarReadsTheClockOfTheApp(): void
+    {
+        Clock::set(new MockClock('2000-01-01 23:30 UTC'));
+        $kernel = new TestKernel(['app_timezone' => 'Europe/Paris']);
+        $kernel->boot();
+
+        self::assertSame('2000-01-02', AppCalendar::get()->today()->format('Y-m-d'));
+        $kernel->shutdown();
+    }
+
+    /** An app without symfony/clock: the system clock, which MockClock does not move */
+    public function testWithoutTheClockOfTheAppTheCalendarReadsTheSystemClock(): void
+    {
+        Clock::set(new MockClock('2000-01-01 23:30 UTC'));
+        $kernel = new TestKernel(['app_timezone' => 'Europe/Paris'], false);
+        $kernel->boot();
+
+        self::assertFalse($kernel->getContainer()->has('clock'));
+        self::assertSame((new NativeClock('Europe/Paris'))->now()->format('Y-m-d'), AppCalendar::get()->today()->format('Y-m-d'));
+        $kernel->shutdown();
     }
 
     public function testTheKernelGivesBackTheCalendarOfTheTestWhenItShutsDown(): void

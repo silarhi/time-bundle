@@ -37,3 +37,14 @@ function retention(): void
     $start = '2026-12-11';
     new DateTimeImmutable($start);
 }
+
+/** A clock reads the system clock: nothing reported */
+final class SystemClock implements \Psr\Clock\ClockInterface
+{
+    public function now(): DateTimeImmutable
+    {
+        time();
+
+        return new DateTimeImmutable();
+    }
+}

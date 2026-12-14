@@ -35,8 +35,8 @@ A unit test that reaches such code without one gets it from the extension, given
 </bootstrap>
 ```
 
-Each test then has a calendar from its `setUp()` on, on Symfony's global clock (it needs symfony/clock), so
-`ClockSensitiveTrait::mockTime()` moves its days too. A kernel booted in the test replaces it, and gives it back when it
+Each test then has a calendar from its `setUp()` on, on Symfony's global clock, so `ClockSensitiveTrait::mockTime()`
+moves its days too (without symfony/clock, on the system clock). A kernel booted in the test replaces it, and gives it back when it
 shuts down.
 
 ## Pin the zone of a test
