@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0] - Unreleased
+
+### Added
+
+- twig-cs-fixer (3.6+): `TimeStandard`, or its rules one by one, refuses in the templates the date filters of Twig and
+  twig/intl-extra, which format in Twig's zone (`PhpZoneFilterRule`), and a date read from the system clock, `date()`
+  or a date string relative to now given to a date filter (`ClocklessDateRule`)
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed
@@ -35,5 +43,6 @@
 - Opt-in UTC storage: `system_timezone`, `doctrine_utc_types` and `serializer_utc`
 - `TimeZoneShift`: the SQL of the migration of the stored dates, PostgreSQL, MySQL and MariaDB
 
+[0.2.0]: https://github.com/silarhi/time-bundle/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/silarhi/time-bundle/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/silarhi/time-bundle/releases/tag/v0.1.0

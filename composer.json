@@ -58,7 +58,8 @@
         "symfony/serializer": "^6.4 || ^7.0 || ^8.0",
         "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0",
         "symfony/yaml": "^6.4 || ^7.0 || ^8.0",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.31.1",
+        "vincentlanglet/twig-cs-fixer": "^3.6 || ^4.0"
     },
     "conflict": {
         "doctrine/dbal": "<3.6",
@@ -69,7 +70,8 @@
         "symfony/form": "<6.4",
         "symfony/http-kernel": "<6.4",
         "symfony/security-core": "<6.4",
-        "twig/twig": "<3.0"
+        "twig/twig": "<3.0",
+        "vincentlanglet/twig-cs-fixer": "<3.6"
     },
     "suggest": {
         "doctrine/dbal": "TimeZoneShift: the SQL that moves stored instants from one zone to another (PostgreSQL, MySQL, MariaDB)",
@@ -81,7 +83,8 @@
         "symfony/framework-bundle": "Register Silarhi\\TimeBundle\\TimeBundle to wire the services, Twig filters and form types (optional: TimeZones, AppCalendar and DateFormatter work without a container)",
         "symfony/security-core": "UserTimeZoneResolver reads the zone of the logged-in user (UserTimeZoneAwareInterface)",
         "symfony/serializer": "serializer_utc: dates written in RFC 3339, in UTC",
-        "twig/twig": "app_format_*, user_format_*, calendar_format_date, iso_datetime and app_today()"
+        "twig/twig": "app_format_*, user_format_*, calendar_format_date, iso_datetime and app_today()",
+        "vincentlanglet/twig-cs-fixer": "twig-cs-fixer rules (TimeStandard) that refuse the date filters of Twig, which format in PHP's zone, and a date read from the system clock in a template"
     },
     "autoload": {
         "psr-4": {
