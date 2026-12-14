@@ -259,7 +259,8 @@ final class TimeBundleTest extends TestCase
 
     public function testTheDoctrineUtcTypesNeedAUtcSystemZone(): void
     {
-        $this->expectExceptionMessage('doctrine_utc_types stores the instants in UTC: system_timezone must be UTC');
+        // Before DBAL 4.5, the types fail first, before the configuration is processed
+        $this->expectExceptionMessage(class_exists(DateTimeUtcImmutableType::class) ? 'doctrine_utc_types stores the instants in UTC: system_timezone must be UTC' : 'silarhi_time.doctrine_utc_types needs the UTC types of doctrine/dbal 4.5 or later');
 
         $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => 'Europe/Paris', 'doctrine_utc_types' => true]);
     }
