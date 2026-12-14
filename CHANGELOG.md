@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1] - Unreleased
+
+### Fixed
+
+- The bundle boots without symfony/clock: `AppCalendar` reads the `clock` service of the app when it has one, else
+  the system clock (`NativeClock`); so does the `app_timezone` of `TimeZoneExtension`, which threw before
+- `silarhiTime.clock` leaves a clock alone: a class that implements `ClockInterface` reads the system clock
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
@@ -27,4 +35,5 @@
 - Opt-in UTC storage: `system_timezone`, `doctrine_utc_types` and `serializer_utc`
 - `TimeZoneShift`: the SQL of the migration of the stored dates, PostgreSQL, MySQL and MariaDB
 
+[0.1.1]: https://github.com/silarhi/time-bundle/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/silarhi/time-bundle/releases/tag/v0.1.0

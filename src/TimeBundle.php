@@ -29,7 +29,9 @@ use function is_string;
 use LogicException;
 use Override;
 use Silarhi\TimeBundle\Calendar\AppCalendar;
+use Silarhi\TimeBundle\Clock\NativeClock;
 use Silarhi\TimeBundle\DependencyInjection\CheckUserTimeZoneResolverPass;
+use Silarhi\TimeBundle\DependencyInjection\ClockPass;
 use Silarhi\TimeBundle\DependencyInjection\MockUserTimeZoneResolverPass;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Extension\DateTimeTypeExtension;
@@ -67,6 +69,7 @@ final class TimeBundle extends AbstractBundle
     {
         parent::build($container);
 
+        $container->addCompilerPass(new ClockPass());
         $container->addCompilerPass(new CheckUserTimeZoneResolverPass());
         // After the check, which reads the resolver of the app
         $container->addCompilerPass(new MockUserTimeZoneResolverPass());
@@ -165,8 +168,10 @@ final class TimeBundle extends AbstractBundle
         $services->alias(UserTimeZoneResolverInterface::class, $userTimeZoneResolver ?? UserTimeZoneResolver::class);
         $services->set(TimeZones::class)
             ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneResolverInterface::class)]);
+        // The "clock" of the app instead when it has one (ClockPass)
+        $services->set(ClockPass::CLOCK, NativeClock::class);
         $services->set(AppCalendar::class)
-            ->args([service(TimeZones::class), service('clock')]);
+            ->args([service(TimeZones::class), service(ClockPass::CLOCK)]);
         // For AppCalendar::get(), set when the kernel boots
         $services->alias(self::APP_CALENDAR, AppCalendar::class)
             ->public();

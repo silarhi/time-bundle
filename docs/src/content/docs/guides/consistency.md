@@ -29,12 +29,12 @@ includes:
     - vendor/silarhi/time-bundle/extension.neon
 ```
 
-| Identifier             | Reports                                                                                                                                                                          |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `silarhiTime.clock`    | `new DateTimeImmutable()`, `new DateTime('today')`, `time()`, `date()`, `strtotime()`, `mktime()`, `gmdate()` without timestamp, `date_create()`: the system clock or PHP's zone |
-| `silarhiTime.midnight` | `$clock->now()->setTime(0, 0)`, `->modify('today')`, also through `createFromInterface()`: midnight of now in PHP's zone, not in the app zone                                    |
-| `silarhiTime.zoneName` | `new DateTimeZone('Europe/Paris')`, `date_default_timezone_set('UTC')`: a zone named in the code                                                                                 |
-| `silarhiTime.intlZone` | `new IntlDateFormatter()`, `IntlDateFormatter::create()` or `datefmt_create()` without a time zone                                                                               |
+| Identifier             | Reports                                                                                                                                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `silarhiTime.clock`    | `new DateTimeImmutable()`, `new DateTime('today')`, `time()`, `date()`, `strtotime()`, `mktime()`, `gmdate()` without timestamp, `date_create()`: the system clock or PHP's zone, but inside a clock (`ClockInterface`) |
+| `silarhiTime.midnight` | `$clock->now()->setTime(0, 0)`, `->modify('today')`, also through `createFromInterface()`: midnight of now in PHP's zone, not in the app zone                                                                           |
+| `silarhiTime.zoneName` | `new DateTimeZone('Europe/Paris')`, `date_default_timezone_set('UTC')`: a zone named in the code                                                                                                                        |
+| `silarhiTime.intlZone` | `new IntlDateFormatter()`, `IntlDateFormatter::create()` or `datefmt_create()` without a time zone                                                                                                                      |
 
 A date string relative to now (`'today'`, `'-90 days'`, `'10:00'`, `'next monday'`) reads the clock as much as no
 argument does, written in place or held in a constant (`new DateTimeImmutable(self::PERIOD)`); an absolute one
