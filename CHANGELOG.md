@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1] - Unreleased
+
+### Fixed
+
+- `doctrine_utc_types` no longer triggers DBAL 4.6's deprecation of its mutable `DateTimeUtcType`, which every app with
+  the switch hit, if only through `executed_at` of `doctrine_migration_versions`: `datetime` is `MutableDateTimeUtcType`,
+  a `DateTime` written in UTC through `DateTimeUtcImmutableType`, as DBAL advises
+
 ## [0.4.0] - 2026-12-15
 
 ### Changed
@@ -94,6 +102,7 @@
 - Opt-in UTC storage: `system_timezone`, `doctrine_utc_types` and `serializer_utc`
 - `TimeZoneShift`: the SQL of the migration of the stored dates, PostgreSQL, MySQL and MariaDB
 
+[0.4.1]: https://github.com/silarhi/time-bundle/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/silarhi/time-bundle/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/silarhi/time-bundle/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/silarhi/time-bundle/compare/v0.1.1...v0.2.0

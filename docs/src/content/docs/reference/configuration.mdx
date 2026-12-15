@@ -33,7 +33,7 @@ silarhi_time:
     # PHP's zone is system_timezone when the kernel boots, whatever the php.ini
     set_php_timezone: false
 
-    # datetime and datetime_immutable are DBAL's UTC types (DBAL 4.5+)
+    # datetime_immutable and datetime are written in UTC (DBAL 4.5+)
     doctrine_utc_types: false
 
     # The serializer writes the dates in RFC 3339, in UTC

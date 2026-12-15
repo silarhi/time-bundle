@@ -20,7 +20,6 @@ use function date_default_timezone_set;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Types\DateTimeUtcImmutableType;
-use Doctrine\DBAL\Types\DateTimeUtcType;
 
 use function is_array;
 
@@ -34,6 +33,7 @@ use function restore_exception_handler;
 use function set_exception_handler;
 
 use Silarhi\TimeBundle\Calendar\AppCalendar;
+use Silarhi\TimeBundle\Doctrine\Type\MutableDateTimeUtcType;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
 use Silarhi\TimeBundle\Tests\Fixtures\NewYorkTimeZoneResolver;
@@ -253,7 +253,7 @@ final class TimeBundleTest extends TestCase
         $container = $this->boot(['app_timezone' => 'Europe/Paris', 'doctrine_utc_types' => true]);
 
         self::assertSame(['class' => DateTimeUtcImmutableType::class], $this->doctrineTypes($container)['datetime_immutable']);
-        self::assertSame(['class' => DateTimeUtcType::class], $this->doctrineTypes($container)['datetime']);
+        self::assertSame(['class' => MutableDateTimeUtcType::class], $this->doctrineTypes($container)['datetime']);
     }
 
     public function testTheSwitchesTurnOnUtcForPhpAndTheSerializer(): void

@@ -18,7 +18,6 @@ use function date_default_timezone_get;
 use function date_default_timezone_set;
 
 use Doctrine\DBAL\Types\DateTimeUtcImmutableType;
-use Doctrine\DBAL\Types\DateTimeUtcType;
 use EasyCorp\Bundle\EasyAdminBundle\Contracts\Field\FieldConfiguratorInterface;
 
 use function in_array;
@@ -34,6 +33,7 @@ use Silarhi\TimeBundle\Clock\NativeClock;
 use Silarhi\TimeBundle\DependencyInjection\CheckUserTimeZoneResolverPass;
 use Silarhi\TimeBundle\DependencyInjection\ClockPass;
 use Silarhi\TimeBundle\DependencyInjection\MockUserTimeZoneResolverPass;
+use Silarhi\TimeBundle\Doctrine\Type\MutableDateTimeUtcType;
 use Silarhi\TimeBundle\EasyAdmin\TimeZoneFieldConfigurator;
 use Silarhi\TimeBundle\Form\Extension\DateTimeTypeExtension;
 use Silarhi\TimeBundle\Form\Type\AppDayType;
@@ -133,7 +133,7 @@ final class TimeBundle extends AbstractBundle
                     ->defaultNull()
                 ->end()
                 ->booleanNode('doctrine_utc_types')
-                    ->info('Stores datetime and datetime_immutable in UTC (DBAL\'s UTC types), whatever the zone of the object')
+                    ->info('Stores datetime_immutable (DBAL\'s DateTimeUtcImmutableType) and datetime (MutableDateTimeUtcType) in UTC, whatever the zone of the object')
                     ->defaultFalse()
                 ->end()
                 ->booleanNode('serializer_utc')
@@ -155,7 +155,8 @@ final class TimeBundle extends AbstractBundle
         if ($enabled['doctrine_utc_types'] && $builder->hasExtension('doctrine')) {
             $builder->prependExtensionConfig('doctrine', ['dbal' => ['types' => [
                 'datetime_immutable' => DateTimeUtcImmutableType::class,
-                'datetime' => DateTimeUtcType::class,
+                // DBAL 4.6 deprecates its mutable DateTimeUtcType
+                'datetime' => MutableDateTimeUtcType::class,
             ]]]);
         }
 

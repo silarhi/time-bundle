@@ -41,7 +41,8 @@ src/
 │                    #   PHPStan\RelativeDate); TimeStandard holds them; tests lint the .twig next to each test
 ├── EasyAdmin/       # TimeZoneFieldConfigurator: the zone of each date field from its Doctrine type
 ├── Form/            # Extension/DateTimeTypeExtension (user zone), Type/AppDayType
-├── Doctrine/        # Migration/TimeZoneShift (PostgreSQL, MySQL, MariaDB)
+├── Doctrine/        # Migration/TimeZoneShift (PostgreSQL, MySQL, MariaDB), Type/MutableDateTimeUtcType (the datetime
+│                    #   of doctrine_utc_types, over DBAL's DateTimeUtcImmutableType: DBAL 4.6 deprecates its mutable types)
 ├── Exception/
 └── TimeBundle.php   # configuration, services, the opt-in prepends (doctrine, serializer), PHP's zone at boot
 docs/                # the documentation site (Starlight, @silarhi/docs-kit), deployed to GitHub Pages
