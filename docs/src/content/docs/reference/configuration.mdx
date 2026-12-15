@@ -11,9 +11,6 @@ silarhi_time:
     # The zone of the rules of the app: its days, periods, deadlines and crons. Required
     app_timezone: Europe/Paris
 
-    # The locale the dates are written in until the request or the LocaleSwitcher sets one
-    locale: '%kernel.default_locale%'
-
     # ICU patterns by name, added to or replacing date, date_time, time and long, written as they are in every locale
     formats:
         seconds: 'dd/MM/y HH:mm:ss'
@@ -50,11 +47,11 @@ separators of the locale.
 A name of `formats` replaces the default of the same name, or adds one. It is an ICU pattern, written as it is in every
 locale: `date: 'dd/MM/y'` gives `11/12/2026` to an English reader too.
 
-## locale
+## The locale
 
-The locale of the dates is the one of the request: `DateFormatter` is a `kernel.locale_aware` service, so it follows
-`_locale`, the `LocaleSwitcher` and `TemplatedEmail::locale()`. `locale` is the one it starts with, for a command or a
-Messenger handler.
+The dates are written in the locale of the request, as the translator: `DateFormatter` is a `kernel.locale_aware`
+service, so it follows `_locale`, the `LocaleSwitcher` and `TemplatedEmail::locale()`. In a command or a Messenger
+handler, it is `framework.default_locale` until the `LocaleSwitcher` sets one.
 
 ## The switches
 

@@ -5,11 +5,16 @@
 ### Changed
 
 - `DateFormatter` writes the dates in the locale of the request: a `kernel.locale_aware` service, it follows `_locale`,
-  the `LocaleSwitcher` and `TemplatedEmail::locale()`; `locale` is the one it starts with, for a command or a message
+  the `LocaleSwitcher` and `TemplatedEmail::locale()`, else `framework.default_locale`, for a command or a message
 - The default formats follow the locale: `date`, `date_time`, `time` and `long` are ICU skeletons
   (`DateFormatter::DEFAULT_SKELETONS`, in place of `DEFAULT_PATTERNS`), the same dates in French, `12/11/2026` and
   `December 11, 2026` in English; a pattern of `formats` is written as it is in every locale
 - Requires `symfony/translation-contracts` (`^2.5 || ^3.0`)
+
+### Removed
+
+- The `locale` option and the `silarhi_time.locale` parameter: the request and `framework.default_locale` set the
+  locale, as they do for the translator
 
 ## [0.3.0] - 2026-12-15
 

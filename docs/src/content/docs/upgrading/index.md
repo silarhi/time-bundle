@@ -25,7 +25,10 @@ silarhi_time:
         long: 'd MMMM y'
 ```
 
-The locale is now the one of the request (`kernel.locale_aware`), and `locale` the one before a request sets it.
+The locale is the one of the request (`kernel.locale_aware`), else `framework.default_locale`: the `locale` option is
+gone, and so is the `silarhi_time.locale` parameter. Remove `locale` from `silarhi_time.yaml`; a locale of the dates
+other than the default one of the app goes to `framework.default_locale`, or to `LocaleSwitcher::runWithLocale()` for
+a piece of code.
 
 ## From 0.2 to 0.3
 

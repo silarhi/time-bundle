@@ -60,7 +60,7 @@ silarhi_time:
     app_timezone: Europe/Paris
 ```
 
-The dates are written in the locale of the request, else `%kernel.default_locale%`; the
+The dates are written in the locale of the request, else `framework.default_locale`; the
 [configuration reference](/reference/configuration/) lists the other options.
 
 ## A first date

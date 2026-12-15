@@ -117,10 +117,6 @@ final class TimeBundle extends AbstractBundle
                     ->info('Sets PHP\'s zone to system_timezone when the kernel boots, whatever the php.ini: turn it on with doctrine_utc_types and the migration of the stored dates')
                     ->defaultFalse()
                 ->end()
-                ->scalarNode('locale')
-                    ->info('The locale the dates are written in until the request or the LocaleSwitcher sets one')
-                    ->defaultValue('%kernel.default_locale%')
-                ->end()
                 ->arrayNode('formats')
                     ->info('ICU patterns by name, added to or replacing date, date_time, time and long (DateFormatter::DEFAULT_SKELETONS, which follow the locale); a pattern is written as it is in every locale')
                     ->useAttributeAsKey('name')
@@ -176,8 +172,8 @@ final class TimeBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        ['app_timezone' => $appTimeZone, 'locale' => $locale, 'formats' => $formats, 'user_timezone_resolver' => $userTimeZoneResolver, 'system_timezone' => $systemTimeZone, 'set_php_timezone' => $setPhpTimeZone] = $config;
-        if (!is_string($appTimeZone) || !is_string($locale) || !is_array($formats) || null !== $userTimeZoneResolver && !is_string($userTimeZoneResolver) || !is_string($systemTimeZone) || !is_bool($setPhpTimeZone)) {
+        ['app_timezone' => $appTimeZone, 'formats' => $formats, 'user_timezone_resolver' => $userTimeZoneResolver, 'system_timezone' => $systemTimeZone, 'set_php_timezone' => $setPhpTimeZone] = $config;
+        if (!is_string($appTimeZone) || !is_array($formats) || null !== $userTimeZoneResolver && !is_string($userTimeZoneResolver) || !is_string($systemTimeZone) || !is_bool($setPhpTimeZone)) {
             // The configuration tree types them
             throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
         }
@@ -187,7 +183,6 @@ final class TimeBundle extends AbstractBundle
             ->set('silarhi_time.system_timezone', $systemTimeZone)
             ->set('silarhi_time.set_php_timezone', $setPhpTimeZone)
             // Read by TimeZoneExtension, for the services the tests build by hand
-            ->set('silarhi_time.locale', $locale)
             ->set('silarhi_time.formats', $formats);
 
         $services = $container->services();
@@ -203,9 +198,10 @@ final class TimeBundle extends AbstractBundle
         // For AppCalendar::get(), set when the kernel boots
         $services->alias(self::APP_CALENDAR, AppCalendar::class)
             ->public();
-        // The locale of the request, and of LocaleSwitcher::runWithLocale() for an email or a message
+        // The locale of the request, and of LocaleSwitcher::runWithLocale() for an email or a message; the default
+        // locale of the app until one is set, as the translator
         $services->set(DateFormatter::class)
-            ->args([service(TimeZones::class), param('silarhi_time.locale'), param('silarhi_time.formats')])
+            ->args([service(TimeZones::class), param('kernel.default_locale'), param('silarhi_time.formats')])
             ->tag('kernel.locale_aware');
 
         if (class_exists(AbstractExtension::class)) {

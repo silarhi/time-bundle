@@ -80,7 +80,7 @@ final class TimeConfiguration
         $appTimeZone = $container->getParameter('silarhi_time.app_timezone');
         $systemTimeZone = $container->getParameter('silarhi_time.system_timezone');
         $setPhpTimeZone = $container->getParameter('silarhi_time.set_php_timezone');
-        $locale = $container->getParameter('silarhi_time.locale');
+        $locale = $container->getParameter('kernel.default_locale');
         $formats = $container->getParameter('silarhi_time.formats');
         if (!is_string($appTimeZone) || !is_string($systemTimeZone) || !is_bool($setPhpTimeZone) || !is_string($locale) || !is_array($formats)) {
             // The bundle sets them from its configuration tree
@@ -100,7 +100,7 @@ final class TimeConfiguration
         return new self($appTimeZone, $systemTimeZone, $setPhpTimeZone, $locale, $patterns);
     }
 
-    /** The locale of the configuration, else the default locale of PHP */
+    /** The default locale of the app, else the default locale of PHP */
     public function getLocale(): string
     {
         return $this->locale ?? Locale::getDefault();
