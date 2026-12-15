@@ -27,8 +27,8 @@ src/
 │                    #   the "clock" of the app in place of NativeClock when it has one;
 │                    #   MockUserTimeZoneResolverPass: wraps the resolver in MockUserTimeZoneResolver (framework.test)
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay(); get(), set by TimeBundle::boot()
-├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names (ICU skeletons
-│                    #   in the locale of the request, kernel.locale_aware) or ICU patterns
+├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names (a pattern, a
+│                    #   skeleton or patterns by locale, in the locale of the request: kernel.locale_aware) or ICU patterns
 ├── Twig/            # TimeExtension
 ├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers; app_timezone: the
 │                    #   AppCalendar::get() of each test, on Symfony's global clock, else NativeClock),

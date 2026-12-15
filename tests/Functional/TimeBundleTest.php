@@ -44,6 +44,7 @@ use Silarhi\TimeBundle\Zone\UserTimeZoneResolver;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
@@ -172,6 +173,22 @@ final class TimeBundleTest extends TestCase
         }
 
         self::assertSame('December 11, 2026', $template->render(['d' => $date]));
+    }
+
+    public function testTheTemplatesReadTheFormatsByLocale(): void
+    {
+        $twig = $this->boot(['app_timezone' => 'Europe/Paris', 'formats' => ['receipt' => ['fr' => "dd/MM/y 'à' HH:mm", 'skeleton' => 'ddMMyHHmm']]])->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        self::assertSame('11/12/2026 à 10:30', $twig->createTemplate("{{ d|user_format_datetime('receipt') }}")->render(['d' => new DateTimeImmutable('2026-12-11 09:30:15 UTC')]));
+    }
+
+    public function testAFormatThatIsNotOneFailsLoudly(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('is not a format');
+
+        $this->boot(['app_timezone' => 'Europe/Paris', 'formats' => ['receipt' => ['fr' => ['dd/MM/y']]]]);
     }
 
     public function testTheDefaultResolverReadsTheUser(): void

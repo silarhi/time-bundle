@@ -86,7 +86,7 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame('Asia/Tokyo', $configuration->systemTimeZone);
         self::assertTrue($configuration->setPhpTimeZone);
         self::assertSame('fr', $configuration->getLocale());
-        self::assertSame(['filename' => 'y-MM-dd_HHmmss'], $configuration->formats);
+        self::assertSame(['filename' => 'y-MM-dd_HHmmss', 'receipt' => ['fr' => "dd/MM/y 'à' HH:mm", 'skeleton' => 'ddMMyHHmm']], $configuration->formats);
         // set_php_timezone: the run in the system zone, as the kernel sets it when it boots
         self::assertSame('Asia/Tokyo', date_default_timezone_get());
     }

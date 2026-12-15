@@ -31,8 +31,8 @@ A filter takes a format name or an ICU pattern:
 ```
 
 The names are `date`, `date_time`, `time` and `long`, plus those of
-[`formats`](/reference/configuration/#formats). The four defaults follow the locale of the request; a pattern, given to
-the filter or named in `formats`, is written as it is. In French, `long` writes the first day of a month as an ordinal,
+[`formats`](/reference/configuration/#formats). The four defaults follow the locale of the request, and so does a name
+of `formats` given as a skeleton or as patterns by locale; a pattern given to the filter is written as it is. In French, `long` writes the first day of a month as an ordinal,
 "1er", which ICU has no pattern for. Give a pattern a name once it repeats.
 
 ## Machine dates

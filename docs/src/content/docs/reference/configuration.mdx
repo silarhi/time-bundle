@@ -11,9 +11,17 @@ silarhi_time:
     # The zone of the rules of the app: its days, periods, deadlines and crons. Required
     app_timezone: Europe/Paris
 
-    # ICU patterns by name, added to or replacing date, date_time, time and long, written as they are in every locale
+    # Formats by name, added to or replacing date, date_time, time and long
     formats:
-        seconds: 'dd/MM/y HH:mm:ss'
+        # A skeleton, written in the order of each locale
+        seconds: { skeleton: 'ddMMyjjmmss' }
+        # ICU patterns by locale, and a skeleton for the other locales
+        receipt:
+            fr: "dd/MM/y 'à' HH:mm"
+            en: "MM/dd/y 'at' h:mm a"
+            skeleton: 'ddMMyjjmm'
+        # An ICU pattern, written as it is in every locale
+        filename: 'y-MM-dd_HHmmss'
 
     # The id of a UserTimeZoneResolverInterface service. By default, UserTimeZoneResolver: the zone of the user
     # entity (UserTimeZoneAwareInterface)
@@ -44,8 +52,16 @@ separators of the locale.
 | `time`      | `jjmm`      | `10:30`            | `10:30 AM`             | `10:30`             |
 | `long`      | `dMMMMy`    | `11 décembre 2026` | `December 11, 2026`    | `11. Dezember 2026` |
 
-A name of `formats` replaces the default of the same name, or adds one. It is an ICU pattern, written as it is in every
-locale: `date: 'dd/MM/y'` gives `11/12/2026` to an English reader too.
+A name of `formats` replaces the default of the same name, or adds one. Its value is one of three things:
+
+- **A skeleton**, `{ skeleton: 'ddMMyjjmmss' }`: the fields of the date, which ICU writes in the order of each locale,
+  as the defaults. A skeleton holds no text of its own.
+- **ICU patterns by locale**, `{ fr: "dd/MM/y 'à' HH:mm", en: "MM/dd/y 'at' h:mm a" }`: the pattern of the locale,
+  else of its language (`fr_CA`, then `fr`), else the `skeleton` of the format. A locale that has none of them throws
+  an `InvalidFormatException` rather than write the date in the order of another locale. A default name keeps its
+  skeleton: `date: { fr: 'd/M/y' }` changes the French dates only.
+- **An ICU pattern**, `'y-MM-dd_HHmmss'`: written as it is in every locale, for a file name or a date of a fixed order;
+  `date: 'dd/MM/y'` gives `11/12/2026` to an English reader too.
 
 ## The locale
 

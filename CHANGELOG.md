@@ -11,6 +11,12 @@
   `December 11, 2026` in English; a pattern of `formats` is written as it is in every locale
 - Requires `symfony/translation-contracts` (`^2.5 || ^3.0`)
 
+### Added
+
+- A format of `formats` is an ICU pattern, a skeleton (`{ skeleton: 'ddMMyjjmmss' }`), written in the order of each
+  locale, or ICU patterns by locale (`{ fr: "dd/MM/y 'à' HH:mm", en: "MM/dd/y 'at' h:mm a" }`), taken for the locale,
+  else its language, else the skeleton of the format; a locale that has none throws an `InvalidFormatException`
+
 ### Removed
 
 - The `locale` option and the `silarhi_time.locale` parameter: the request and `framework.default_locale` set the

@@ -65,7 +65,7 @@ final class AppKernel extends Kernel
                 'app_timezone' => 'America/New_York',
                 'system_timezone' => 'Asia/Tokyo',
                 'set_php_timezone' => true,
-                'formats' => ['filename' => 'y-MM-dd_HHmmss'],
+                'formats' => ['filename' => 'y-MM-dd_HHmmss', 'receipt' => ['fr' => "dd/MM/y 'à' HH:mm", 'skeleton' => 'ddMMyHHmm']],
             ]);
         });
     }

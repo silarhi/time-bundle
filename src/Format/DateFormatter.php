@@ -18,7 +18,13 @@ use DateTimeInterface;
 use DateTimeZone;
 use IntlDateFormatter;
 use IntlDatePatternGenerator;
+
+use function is_array;
+use function is_string;
+
+use Locale;
 use Override;
+use Silarhi\TimeBundle\Exception\InvalidFormatException;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
@@ -26,8 +32,10 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 /**
  * The only place that writes a date for a person, in ICU patterns: app* for what a rule of the app dates, user* for
  * when something happened (user*() for the reader of the request, user*For() for a given user), calendar* for a day
- * without time, formatted as it is. The default formats follow the locale, which follows the request and the
- * LocaleSwitcher (kernel.locale_aware); the patterns of the bundle's configuration are written as they are.
+ * without time, formatted as it is. The locale follows the request and the LocaleSwitcher (kernel.locale_aware).
+ *
+ * A format of the configuration is an ICU pattern, written as it is in every locale, or a map of ICU patterns by
+ * locale ("fr_CA", then "fr") and of a "skeleton" for the other locales, which ICU writes in the order of each one.
  */
 final class DateFormatter implements LocaleAwareInterface
 {
@@ -36,6 +44,9 @@ final class DateFormatter implements LocaleAwareInterface
     public const TIME = 'time';
     /** "15 novembre 2026", and "1er novembre 2026" in French */
     public const LONG = 'long';
+
+    /** The key of a format that holds its skeleton, next to its patterns by locale */
+    public const SKELETON = 'skeleton';
 
     /**
      * ICU skeletons, written in the order of the locale: "11/12/2026 10:30" in fr, "12/11/2026, 10:30 AM" in en,
@@ -51,19 +62,67 @@ final class DateFormatter implements LocaleAwareInterface
     /** @var array<string, IntlDateFormatter> by locale, zone and pattern */
     private array $formatters = [];
 
-    /** @var array<string, string> the pattern of each skeleton, by locale */
+    /** @var array<string, string|array<string, string>> by name: a pattern, or patterns by locale and a skeleton */
+    private readonly array $formats;
+
+    /** @var array<string, string> the pattern of each format, by locale */
     private array $localePatterns = [];
 
     /**
-     * @param string                $locale   until the request or the LocaleSwitcher sets one
-     * @param array<string, string> $patterns the ICU pattern of each format name, added to or replacing the
-     *                                        DEFAULT_SKELETONS, written as it is in every locale
+     * @param string                                      $locale  until the request or the LocaleSwitcher sets one
+     * @param array<string, string|array<string, string>> $formats by name, added to or replacing the
+     *                                                             DEFAULT_SKELETONS (isFormat())
      */
     public function __construct(
         private readonly TimeZones $timeZones,
         private string $locale,
-        private readonly array $patterns = [],
+        array $formats = [],
     ) {
+        $all = [];
+        foreach (self::DEFAULT_SKELETONS as $name => $skeleton) {
+            $all[$name] = [self::SKELETON => $skeleton];
+        }
+
+        foreach ($formats as $name => $format) {
+            if (is_string($format)) {
+                $all[$name] = $format;
+                continue;
+            }
+
+            $patterns = [];
+            foreach ($format as $key => $pattern) {
+                $patterns[self::SKELETON === $key ? $key : Locale::canonicalize($key)] = $pattern;
+            }
+
+            // A default name keeps its skeleton for the locales the format does not list
+            $all[$name] = $patterns + (isset(self::DEFAULT_SKELETONS[$name]) ? [self::SKELETON => self::DEFAULT_SKELETONS[$name]] : []);
+        }
+
+        $this->formats = $all;
+    }
+
+    /**
+     * A format of the configuration: an ICU pattern, or a map of ICU patterns by locale and of a skeleton.
+     *
+     * @phpstan-assert-if-true non-empty-string|non-empty-array<string, non-empty-string> $format
+     */
+    public static function isFormat(mixed $format): bool
+    {
+        if (is_string($format)) {
+            return '' !== $format;
+        }
+
+        if (!is_array($format) || [] === $format) {
+            return false;
+        }
+
+        foreach ($format as $key => $pattern) {
+            if (!is_string($key) || !is_string($pattern) || '' === $pattern) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     #[Override]
@@ -158,17 +217,42 @@ final class DateFormatter implements LocaleAwareInterface
 
     private function getPattern(string $format): string
     {
-        if (isset($this->patterns[$format])) {
-            return $this->patterns[$format];
+        // Not a name: an ICU pattern
+        $patterns = $this->formats[$format] ?? $format;
+        if (is_string($patterns)) {
+            return $patterns;
         }
 
-        if (!isset(self::DEFAULT_SKELETONS[$format])) {
-            return $format;
+        return $this->localePatterns[$this->locale . "\0" . $format] ??= $this->findLocalePattern($format, $patterns);
+    }
+
+    /**
+     * @param array<string, string> $patterns
+     *
+     * @throws InvalidFormatException when the format has no pattern for the locale and no skeleton
+     */
+    private function findLocalePattern(string $format, array $patterns): string
+    {
+        // The pattern of "fr_CA", else of "fr"
+        $locale = Locale::canonicalize($this->locale);
+        while (true) {
+            if (isset($patterns[$locale])) {
+                return $patterns[$locale];
+            }
+
+            $end = strrpos($locale, '_');
+            if (false === $end) {
+                break;
+            }
+
+            $locale = substr($locale, 0, $end);
         }
 
-        $skeleton = self::DEFAULT_SKELETONS[$format];
+        if (!isset($patterns[self::SKELETON])) {
+            throw InvalidFormatException::noPatternFor($format, $this->locale);
+        }
 
-        return $this->localePatterns[$this->locale . "\0" . $skeleton] ??= (string) (new IntlDatePatternGenerator($this->locale))->getBestPattern($skeleton);
+        return (string) (new IntlDatePatternGenerator($this->locale))->getBestPattern($patterns[self::SKELETON]);
     }
 
     private function formatPattern(DateTimeInterface $date, DateTimeZone $zone, string $pattern): string

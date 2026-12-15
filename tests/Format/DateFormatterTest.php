@@ -15,7 +15,9 @@ namespace Silarhi\TimeBundle\Tests\Format;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Silarhi\TimeBundle\Exception\InvalidFormatException;
 use Silarhi\TimeBundle\Format\DateFormatter;
 use Silarhi\TimeBundle\Tests\Fixtures\User;
 use Silarhi\TimeBundle\Zone\TimeZones;
@@ -134,6 +136,76 @@ final class DateFormatterTest extends TestCase
         self::assertSame('11/12/2026 à 10:30', $formatter->userDateTime($instant, 'dd/MM/y à HH:mm'));
     }
 
+    public function testASkeletonIsWrittenInTheOrderOfEachLocale(): void
+    {
+        $formats = ['seconds' => [DateFormatter::SKELETON => 'ddMMyHHmmss']];
+        $instant = new DateTimeImmutable('2026-12-01 09:30:15 UTC');
+
+        self::assertSame('01/12/2026 10:30:15', $this->formatter('fr', $formats)->userDateTime($instant, 'seconds'));
+        self::assertSame('12/01/2026, 10:30:15', $this->formatter('en', $formats)->userDateTime($instant, 'seconds'));
+        self::assertSame('01.12.2026, 10:30:15', $this->formatter('de', $formats)->userDateTime($instant, 'seconds'));
+    }
+
+    public function testThePatternOfTheLocaleElseOfItsLanguageElseTheSkeleton(): void
+    {
+        $formats = ['receipt' => [
+            'fr' => "dd/MM/y 'à' HH:mm",
+            'fr-CA' => "y-MM-dd 'à' HH 'h' mm",
+            'en' => "MM/dd/y 'at' HH:mm",
+            DateFormatter::SKELETON => 'ddMMyHHmm',
+        ]];
+        $instant = new DateTimeImmutable('2026-12-01 09:30:15 UTC');
+
+        self::assertSame('01/12/2026 à 10:30', $this->formatter('fr', $formats)->userDateTime($instant, 'receipt'));
+        self::assertSame('01/12/2026 à 10:30', $this->formatter('fr_FR', $formats)->userDateTime($instant, 'receipt'));
+        // "fr-CA" and "fr_CA" are the same locale
+        self::assertSame('2026-12-01 à 10 h 30', $this->formatter('fr_CA', $formats)->userDateTime($instant, 'receipt'));
+        self::assertSame('2026-12-01 à 10 h 30', $this->formatter('fr-CA', $formats)->userDateTime($instant, 'receipt'));
+        self::assertSame('12/01/2026 at 10:30', $this->formatter('en_GB', $formats)->userDateTime($instant, 'receipt'));
+        self::assertSame('01.12.2026, 10:30', $this->formatter('de', $formats)->userDateTime($instant, 'receipt'));
+    }
+
+    public function testADefaultNameKeepsItsSkeletonForTheLocalesItDoesNotList(): void
+    {
+        $formatter = $this->formatter('fr', [DateFormatter::DATE => ['fr' => 'd/M/y']]);
+        $instant = new DateTimeImmutable('2026-12-01 09:30:00 UTC');
+
+        self::assertSame('1/12/2026', $formatter->userDate($instant));
+        $formatter->setLocale('en');
+        self::assertSame('12/01/2026', $formatter->userDate($instant));
+    }
+
+    public function testAFormatWithoutAPatternForTheLocaleNorASkeletonFailsLoudly(): void
+    {
+        $formatter = $this->formatter('de', ['receipt' => ['fr' => "dd/MM/y 'à' HH:mm"]]);
+
+        $this->expectException(InvalidFormatException::class);
+        $this->expectExceptionMessage('Unable to write the format "receipt" in the locale "de"');
+
+        $formatter->userDateTime(new DateTimeImmutable('2026-12-01 09:30:00 UTC'), 'receipt');
+    }
+
+    /**
+     * @return iterable<string, array{mixed, bool}>
+     */
+    public static function formatProvider(): iterable
+    {
+        yield 'a pattern' => ['dd/MM/y', true];
+        yield 'patterns by locale and a skeleton' => [['fr' => 'dd/MM/y', DateFormatter::SKELETON => 'ddMMy'], true];
+        yield 'an empty pattern' => ['', false];
+        yield 'no pattern' => [[], false];
+        yield 'a list' => [['dd/MM/y'], false];
+        yield 'a pattern that is not a string' => [['fr' => ['dd/MM/y']], false];
+        yield 'an empty pattern of a locale' => [['fr' => ''], false];
+        yield 'a number' => [12, false];
+    }
+
+    #[DataProvider('formatProvider')]
+    public function testAFormatIsAPatternOrPatternsByLocale(mixed $format, bool $expected): void
+    {
+        self::assertSame($expected, DateFormatter::isFormat($format));
+    }
+
     public function testAMachineReadsRfc3339InUtc(): void
     {
         self::assertSame('2026-12-11T09:30:00Z', $this->formatter()->isoDateTime(new DateTimeImmutable('2026-12-11 10:30:00', new DateTimeZone('Europe/Paris'))));
@@ -146,8 +218,11 @@ final class DateFormatterTest extends TestCase
         self::assertSame('2026-12-11', $this->formatter()->isoDate(new DateTimeImmutable('2026-12-11 23:30:00 UTC')));
     }
 
-    private function formatter(string $locale = 'fr'): DateFormatter
+    /**
+     * @param array<string, string|array<string, string>> $formats
+     */
+    private function formatter(string $locale = 'fr', array $formats = []): DateFormatter
     {
-        return new DateFormatter(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), $locale);
+        return new DateFormatter(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), $locale, $formats);
     }
 }

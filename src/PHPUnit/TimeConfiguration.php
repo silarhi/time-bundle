@@ -19,6 +19,7 @@ use function is_string;
 
 use Locale;
 use LogicException;
+use Silarhi\TimeBundle\Format\DateFormatter;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -30,7 +31,7 @@ final class TimeConfiguration
     private static ?self $current = null;
 
     /**
-     * @param array<string, string> $formats
+     * @param array<string, string|array<string, string>> $formats as DateFormatter takes them
      */
     public function __construct(
         public readonly string $appTimeZone,
@@ -87,17 +88,17 @@ final class TimeConfiguration
             throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
         }
 
-        $patterns = [];
-        foreach ($formats as $name => $pattern) {
-            if (!is_string($name) || !is_string($pattern)) {
-                // The configuration tree keys them by name
+        $namedFormats = [];
+        foreach ($formats as $name => $format) {
+            if (!is_string($name) || !DateFormatter::isFormat($format)) {
+                // The configuration tree keys them by name and validates them
                 throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
             }
 
-            $patterns[$name] = $pattern;
+            $namedFormats[$name] = $format;
         }
 
-        return new self($appTimeZone, $systemTimeZone, $setPhpTimeZone, $locale, $patterns);
+        return new self($appTimeZone, $systemTimeZone, $setPhpTimeZone, $locale, $namedFormats);
     }
 
     /** The default locale of the app, else the default locale of PHP */
