@@ -214,10 +214,55 @@ final class TimeBundleTest extends TestCase
     public function testTheSwitchesTurnOnUtcForPhpAndTheSerializer(): void
     {
         date_default_timezone_set('Europe/Paris');
-        $container = $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => true, 'serializer_utc' => true]);
+        $container = $this->boot(['app_timezone' => 'Europe/Paris', 'set_php_timezone' => true, 'serializer_utc' => true]);
 
-        self::assertSame(TimeZones::SYSTEM, date_default_timezone_get());
+        self::assertSame('UTC', date_default_timezone_get());
         self::assertSame('2026-12-11T09:30:00Z', $this->serialize($container, new DateTimeImmutable('2026-12-11 10:30:00', new DateTimeZone('Europe/Paris'))));
+    }
+
+    public function testTheKernelGivesBackThePhpZoneWhenItShutsDown(): void
+    {
+        date_default_timezone_set('Pacific/Kiritimati');
+        $kernel = new TestKernel(['app_timezone' => 'Europe/Paris', 'set_php_timezone' => true]);
+        $kernel->boot();
+        self::assertSame('UTC', date_default_timezone_get());
+
+        $kernel->shutdown();
+
+        self::assertSame('Pacific/Kiritimati', date_default_timezone_get());
+    }
+
+    public function testTheSystemZoneOfTheConfiguration(): void
+    {
+        date_default_timezone_set('UTC');
+        $container = $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => 'America/New_York', 'set_php_timezone' => true]);
+
+        $zones = $container->get('test.time_zones');
+        self::assertInstanceOf(TimeZones::class, $zones);
+        self::assertSame('America/New_York', $zones->system()->getName());
+        self::assertSame('America/New_York', date_default_timezone_get());
+    }
+
+    public function testTheSystemZoneOfBefore03FailsWithItsReplacement(): void
+    {
+        $this->expectExceptionMessage('system_timezone is a zone since 0.3 ("UTC" by default): set_php_timezone sets PHP\'s zone to it');
+
+        $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => true]);
+    }
+
+    public function testAnUnknownSystemZoneFailsLoudly(): void
+    {
+        $this->expectExceptionMessage('"Olympus" is not a time zone identifier');
+
+        $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => 'Olympus']);
+    }
+
+    public function testTheDoctrineUtcTypesNeedAUtcSystemZone(): void
+    {
+        // Before DBAL 4.5, the types fail first, before the configuration is processed
+        $this->expectExceptionMessage(class_exists(DateTimeUtcImmutableType::class) ? 'doctrine_utc_types stores the instants in UTC: system_timezone must be UTC' : 'silarhi_time.doctrine_utc_types needs the UTC types of doctrine/dbal 4.5 or later');
+
+        $this->boot(['app_timezone' => 'Europe/Paris', 'system_timezone' => 'Europe/Paris', 'doctrine_utc_types' => true]);
     }
 
     /**

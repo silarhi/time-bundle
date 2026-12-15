@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0] - Unreleased
+
+### Changed
+
+- `system_timezone` is the system zone, `TimeZones::system()`, `UTC` by default, no longer a switch: the switch that
+  sets PHP's zone to it when the kernel boots is `set_php_timezone`, and a boolean `system_timezone` fails with a
+  message that names it. `TimeZones::SYSTEM` is gone; `TimeZones` takes the system zone after the resolver.
+  `doctrine_utc_types` needs `system_timezone: UTC`
+- `TimeZoneExtension` reads the `silarhi_time` configuration of the app from its kernel (`KERNEL_CLASS`) when the run
+  starts: each test has `AppCalendar::get()` in the app zone without the `app_timezone` parameter, which now replaces
+  the zone of the configuration, and with `set_php_timezone` the run is in the system zone
+- A kernel that set PHP's zone (`set_php_timezone`) gives the previous one back when it shuts down: a test keeps the
+  zone of the run after a kernel test
+
+### Added
+
+- `TimeServicesTrait` builds the services of that configuration: the app zone, the locale and the formats are
+  optional (`createAppCalendar(clock: $clock)`, `createDateFormatter()`), `createTimeZones()` takes the system zone,
+  and `createAppCalendar()` reads Symfony's global clock unless given one; `TimeConfiguration` holds the configuration
+  of the run
+- The `system_timezone` parameter of `TimeZoneExtension`, next to `app_timezone`: the zones of a run with PHPUnit
+  alone, which replace those of the configuration in a Symfony app
+- The parameters `silarhi_time.set_php_timezone`, `silarhi_time.locale` and `silarhi_time.formats`
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -43,6 +67,7 @@
 - Opt-in UTC storage: `system_timezone`, `doctrine_utc_types` and `serializer_utc`
 - `TimeZoneShift`: the SQL of the migration of the stored dates, PostgreSQL, MySQL and MariaDB
 
+[0.3.0]: https://github.com/silarhi/time-bundle/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/silarhi/time-bundle/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/silarhi/time-bundle/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/silarhi/time-bundle/releases/tag/v0.1.0

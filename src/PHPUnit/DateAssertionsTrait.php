@@ -20,7 +20,6 @@ use DateTimeZone;
 use function is_string;
 
 use PHPUnit\Framework\Assert;
-use Silarhi\TimeBundle\Zone\TimeZones;
 
 /**
  * Assertions on the two kinds of values a date holds: an instant, whatever its zone, and a calendar value, a day without
@@ -35,7 +34,8 @@ trait DateAssertionsTrait
      */
     public static function assertSameInstant(DateTimeInterface|string $expected, DateTimeInterface $actual, string $message = ''): void
     {
-        $utc = new DateTimeZone(TimeZones::SYSTEM);
+        // A fixed zone to compare and show both, not the system zone of an app
+        $utc = new DateTimeZone('UTC'); // @phpstan-ignore silarhiTime.zoneName
         $expected = is_string($expected) ? new DateTimeImmutable($expected) : $expected;
 
         Assert::assertSame(

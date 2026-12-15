@@ -18,23 +18,26 @@ use Exception;
 use Silarhi\TimeBundle\Exception\InvalidTimeZoneException;
 
 /**
- * The only place that names a zone. System: storage, logs, what a machine reads. App: the rules of the app (a day, a
- * period, a deadline, a cron). User: what a person reads, the zone the resolver gives, else the app zone.
+ * The only place that names a zone. System: storage, logs, what a machine reads (UTC unless configured). App: the rules
+ * of the app (a day, a period, a deadline, a cron). User: what a person reads, the zone the resolver gives, else the app
+ * zone.
  */
 final readonly class TimeZones
 {
-    public const SYSTEM = 'UTC';
-
     private DateTimeZone $app;
 
+    private DateTimeZone $system;
+
     /**
-     * @throws InvalidTimeZoneException when $appTimeZone is not a zone PHP knows
+     * @throws InvalidTimeZoneException when $appTimeZone or $systemTimeZone is not a zone PHP knows
      */
     public function __construct(
         string $appTimeZone,
         private UserTimeZoneResolverInterface $userTimeZoneResolver,
+        string $systemTimeZone = 'UTC',
     ) {
         $this->app = self::create($appTimeZone);
+        $this->system = self::create($systemTimeZone);
     }
 
     /**
@@ -53,7 +56,7 @@ final readonly class TimeZones
 
     public function system(): DateTimeZone
     {
-        return new DateTimeZone(self::SYSTEM);
+        return $this->system;
     }
 
     public function app(): DateTimeZone

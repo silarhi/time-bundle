@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Silarhi\TimeBundle;
 
 use function class_exists;
+use function date_default_timezone_get;
 use function date_default_timezone_set;
 
 use Doctrine\DBAL\Types\DateTimeUtcImmutableType;
@@ -62,6 +63,9 @@ final class TimeBundle extends AbstractBundle
     /** The calendar AppCalendar::get() gave before the kernel booted: a test's, given back at shutdown */
     private ?AppCalendar $previousCalendar = null;
 
+    /** PHP's zone before set_php_timezone changed it: a test's, given back at shutdown */
+    private ?string $previousTimeZone = null;
+
     protected string $extensionAlias = 'silarhi_time';
 
     #[Override]
@@ -78,7 +82,13 @@ final class TimeBundle extends AbstractBundle
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
     {
-        $definition->rootNode()
+        $rootNode = $definition->rootNode();
+        $rootNode
+            ->validate()
+                ->ifTrue(static fn (mixed $config): bool => is_array($config) && true === ($config['doctrine_utc_types'] ?? false) && 'UTC' !== ($config['system_timezone'] ?? null))
+                ->thenInvalid('doctrine_utc_types stores the instants in UTC: system_timezone must be UTC')
+            ->end();
+        $rootNode
             ->children()
                 ->scalarNode('app_timezone')
                     ->info('The zone of the rules of the app: its days, periods, deadlines and crons')
@@ -88,6 +98,24 @@ final class TimeBundle extends AbstractBundle
                         ->ifTrue(static fn (mixed $zone): bool => !in_array($zone, timezone_identifiers_list(), true))
                         ->thenInvalid('%s is not a time zone identifier')
                     ->end()
+                ->end()
+                ->scalarNode('system_timezone')
+                    ->info('The zone of storage, logs and what a machine reads (TimeZones::system())')
+                    ->defaultValue('UTC')
+                    ->cannotBeEmpty()
+                    ->validate()
+                        // The switch of 0.2 and before, now set_php_timezone
+                        ->ifTrue(static fn (mixed $zone): bool => is_bool($zone))
+                        ->thenInvalid('system_timezone is a zone since 0.3 ("UTC" by default): set_php_timezone sets PHP\'s zone to it')
+                    ->end()
+                    ->validate()
+                        ->ifTrue(static fn (mixed $zone): bool => !in_array($zone, timezone_identifiers_list(), true))
+                        ->thenInvalid('%s is not a time zone identifier')
+                    ->end()
+                ->end()
+                ->booleanNode('set_php_timezone')
+                    ->info('Sets PHP\'s zone to system_timezone when the kernel boots, whatever the php.ini: turn it on with doctrine_utc_types and the migration of the stored dates')
+                    ->defaultFalse()
                 ->end()
                 ->scalarNode('locale')
                     ->info('The locale the dates are written in')
@@ -101,10 +129,6 @@ final class TimeBundle extends AbstractBundle
                 ->scalarNode('user_timezone_resolver')
                     ->info('The id of a UserTimeZoneResolverInterface service; by default, UserTimeZoneResolver: the zone of the user entity (UserTimeZoneAwareInterface)')
                     ->defaultNull()
-                ->end()
-                ->booleanNode('system_timezone')
-                    ->info('Sets PHP\'s zone to UTC when the kernel boots, whatever the php.ini: turn it on with doctrine_utc_types and the migration of the stored dates')
-                    ->defaultFalse()
                 ->end()
                 ->booleanNode('doctrine_utc_types')
                     ->info('Stores datetime and datetime_immutable in UTC (DBAL\'s UTC types), whatever the zone of the object')
@@ -136,7 +160,7 @@ final class TimeBundle extends AbstractBundle
         // Symfony 8.2 configures the serializer in its own bundle, 7.4 under framework
         $serializer = ['default_context' => [
             'datetime_format' => 'Y-m-d\TH:i:sp',
-            'datetime_timezone' => TimeZones::SYSTEM,
+            'datetime_timezone' => 'UTC',
         ]];
         if ($enabled['serializer_utc'] && $builder->hasExtension('serializer')) {
             $builder->prependExtensionConfig('serializer', $serializer);
@@ -152,22 +176,26 @@ final class TimeBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        ['app_timezone' => $appTimeZone, 'locale' => $locale, 'formats' => $formats, 'user_timezone_resolver' => $userTimeZoneResolver, 'system_timezone' => $systemTimeZone] = $config;
-        if (!is_string($appTimeZone) || !is_string($locale) || !is_array($formats) || null !== $userTimeZoneResolver && !is_string($userTimeZoneResolver) || !is_bool($systemTimeZone)) {
+        ['app_timezone' => $appTimeZone, 'locale' => $locale, 'formats' => $formats, 'user_timezone_resolver' => $userTimeZoneResolver, 'system_timezone' => $systemTimeZone, 'set_php_timezone' => $setPhpTimeZone] = $config;
+        if (!is_string($appTimeZone) || !is_string($locale) || !is_array($formats) || null !== $userTimeZoneResolver && !is_string($userTimeZoneResolver) || !is_string($systemTimeZone) || !is_bool($setPhpTimeZone)) {
             // The configuration tree types them
             throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
         }
 
         $container->parameters()
             ->set('silarhi_time.app_timezone', $appTimeZone)
-            ->set('silarhi_time.system_timezone', $systemTimeZone);
+            ->set('silarhi_time.system_timezone', $systemTimeZone)
+            ->set('silarhi_time.set_php_timezone', $setPhpTimeZone)
+            // Read by TimeZoneExtension, for the services the tests build by hand
+            ->set('silarhi_time.locale', $locale)
+            ->set('silarhi_time.formats', $formats);
 
         $services = $container->services();
         $services->set(UserTimeZoneResolver::class)
             ->args([service('security.token_storage')->nullOnInvalid()]);
         $services->alias(UserTimeZoneResolverInterface::class, $userTimeZoneResolver ?? UserTimeZoneResolver::class);
         $services->set(TimeZones::class)
-            ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneResolverInterface::class)]);
+            ->args([param('silarhi_time.app_timezone'), service(UserTimeZoneResolverInterface::class), param('silarhi_time.system_timezone')]);
         // The "clock" of the app instead when it has one (ClockPass)
         $services->set(ClockPass::CLOCK, NativeClock::class);
         $services->set(AppCalendar::class)
@@ -176,7 +204,7 @@ final class TimeBundle extends AbstractBundle
         $services->alias(self::APP_CALENDAR, AppCalendar::class)
             ->public();
         $services->set(DateFormatter::class)
-            ->args([service(TimeZones::class), $locale, $formats]);
+            ->args([service(TimeZones::class), param('silarhi_time.locale'), param('silarhi_time.formats')]);
 
         if (class_exists(AbstractExtension::class)) {
             $services->set(TimeExtension::class)
@@ -203,8 +231,10 @@ final class TimeBundle extends AbstractBundle
     #[Override]
     public function boot(): void
     {
-        if (true === $this->container?->getParameter('silarhi_time.system_timezone')) {
-            date_default_timezone_set(TimeZones::SYSTEM);
+        $systemTimeZone = true === $this->container?->getParameter('silarhi_time.set_php_timezone') ? $this->container->getParameter('silarhi_time.system_timezone') : null;
+        if (is_string($systemTimeZone)) {
+            $this->previousTimeZone = date_default_timezone_get();
+            date_default_timezone_set($systemTimeZone);
         }
 
         $calendar = true === $this->container?->has(self::APP_CALENDAR) ? $this->container->get(self::APP_CALENDAR) : null;
@@ -218,6 +248,11 @@ final class TimeBundle extends AbstractBundle
     {
         AppCalendar::set($this->previousCalendar);
         $this->previousCalendar = null;
+
+        if (null !== $this->previousTimeZone) {
+            date_default_timezone_set($this->previousTimeZone);
+            $this->previousTimeZone = null;
+        }
     }
 
     /**
