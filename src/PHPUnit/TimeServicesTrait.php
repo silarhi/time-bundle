@@ -61,7 +61,7 @@ trait TimeServicesTrait
     }
 
     /**
-     * @param array<string, string>|null $formats the formats of the configuration, by name; none without a configuration
+     * @param array<string, string|array<string, string>>|null $formats the formats of the configuration, by name; none without a configuration
      *
      * @throws LogicException when the app zone or the locale is not given and no configuration was read
      */

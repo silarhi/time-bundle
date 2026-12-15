@@ -19,6 +19,7 @@ use function is_string;
 
 use Locale;
 use LogicException;
+use Silarhi\TimeBundle\Format\DateFormatter;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -30,7 +31,7 @@ final class TimeConfiguration
     private static ?self $current = null;
 
     /**
-     * @param array<string, string> $formats
+     * @param array<string, string|array<string, string>> $formats as DateFormatter takes them
      */
     public function __construct(
         public readonly string $appTimeZone,
@@ -80,27 +81,27 @@ final class TimeConfiguration
         $appTimeZone = $container->getParameter('silarhi_time.app_timezone');
         $systemTimeZone = $container->getParameter('silarhi_time.system_timezone');
         $setPhpTimeZone = $container->getParameter('silarhi_time.set_php_timezone');
-        $locale = $container->getParameter('silarhi_time.locale');
+        $locale = $container->getParameter('kernel.default_locale');
         $formats = $container->getParameter('silarhi_time.formats');
         if (!is_string($appTimeZone) || !is_string($systemTimeZone) || !is_bool($setPhpTimeZone) || !is_string($locale) || !is_array($formats)) {
             // The bundle sets them from its configuration tree
             throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
         }
 
-        $patterns = [];
-        foreach ($formats as $name => $pattern) {
-            if (!is_string($name) || !is_string($pattern)) {
-                // The configuration tree keys them by name
+        $namedFormats = [];
+        foreach ($formats as $name => $format) {
+            if (!is_string($name) || !DateFormatter::isFormat($format)) {
+                // The configuration tree keys them by name and validates them
                 throw new LogicException('This code should not be reached!'); // @codeCoverageIgnore
             }
 
-            $patterns[$name] = $pattern;
+            $namedFormats[$name] = $format;
         }
 
-        return new self($appTimeZone, $systemTimeZone, $setPhpTimeZone, $locale, $patterns);
+        return new self($appTimeZone, $systemTimeZone, $setPhpTimeZone, $locale, $namedFormats);
     }
 
-    /** The locale of the configuration, else the default locale of PHP */
+    /** The default locale of the app, else the default locale of PHP */
     public function getLocale(): string
     {
         return $this->locale ?? Locale::getDefault();

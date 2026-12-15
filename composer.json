@@ -30,7 +30,8 @@
     "require": {
         "php": ">=8.2",
         "ext-intl": "*",
-        "psr/clock": "^1.0"
+        "psr/clock": "^1.0",
+        "symfony/translation-contracts": "^2.5 || ^3.0"
     },
     "require-dev": {
         "doctrine/dbal": "^3.6 || ^4.0",

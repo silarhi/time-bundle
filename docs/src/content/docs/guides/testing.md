@@ -145,7 +145,7 @@ final class OfferPublisherTest extends TestCase
 ```
 
 What `createTimeZones()`, `createAppCalendar()` and `createDateFormatter()` are not given comes from the configuration
-the extension read: the app and system zones, the locale and the formats. Give a value to test another one:
+the extension read: the app and system zones, the default locale of the app and the formats. Give a value to test another one:
 `createTimeZones(userTimeZone: 'Asia/Tokyo')` makes every user read in Tokyo, `createAppCalendar('America/New_York')`
 counts the days of New York. `createAppCalendar()` reads Symfony's global clock unless given one. Without a
 kernel, the locale of `createDateFormatter()` is PHP's default and the formats are the defaults; without the extension,

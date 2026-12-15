@@ -7,8 +7,9 @@ apps, Airbus MMS and Docland, by-night.fr and offre-parrainages.fr.
 
 ## Tech Stack
 
-- PHP 8.2+, Symfony 6.4 / 7.x / 8.x, `ext-intl`; the only runtime dependency is `psr/clock`: `TimeZones`, `AppCalendar`
-  and `DateFormatter` work without a container, and a kernel that loads `TimeBundle` has `config`,
+- PHP 8.2+, Symfony 6.4 / 7.x / 8.x, `ext-intl`; the only runtime dependencies are `psr/clock` and
+  `symfony/translation-contracts` (`DateFormatter` is `LocaleAwareInterface`): `TimeZones`, `AppCalendar` and
+  `DateFormatter` work without a container, and a kernel that loads `TimeBundle` has `config`,
   `dependency-injection` and `http-kernel` (dev dependencies, `conflict` below 6.4)
 - Optional, wired when installed: Twig 3, Form, EasyAdmin 4.10+ / 5, security-core, Serializer (`serializer` bundle on 8.2+, `framework.serializer` before),
   DoctrineBundle; `TimeZoneShift` needs DBAL 3.6+, `doctrine_utc_types` DBAL 4.5+ (its UTC types); twig-cs-fixer 3.6+
@@ -26,7 +27,8 @@ src/
 │                    #   the "clock" of the app in place of NativeClock when it has one;
 │                    #   MockUserTimeZoneResolverPass: wraps the resolver in MockUserTimeZoneResolver (framework.test)
 ├── Calendar/        # AppCalendar: today(), dayOf(), startOfDay(), endOfDay(); get(), set by TimeBundle::boot()
-├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names or ICU patterns
+├── Format/          # DateFormatter: app*, user*, calendarDate(), isoDate(), isoDateTime(); format names (a pattern, a
+│                    #   skeleton or patterns by locale, in the locale of the request: kernel.locale_aware) or ICU patterns
 ├── Twig/            # TimeExtension
 ├── PHPUnit/         # TimeZoneExtension + #[WithTimeZone] (TimeZoneSwitcher, two event subscribers; app_timezone: the
 │                    #   AppCalendar::get() of each test, on Symfony's global clock, else NativeClock),

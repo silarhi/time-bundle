@@ -46,6 +46,7 @@ final class ConfigurationTest extends TestCase
         $formatter = self::createDateFormatter();
         $instant = new DateTimeImmutable('2026-12-11 23:30:00 UTC');
         self::assertSame('2026-12-11_183000', $formatter->appDateTime($instant, 'filename'));
+        self::assertSame('11/12/2026 à 18:30', $formatter->appDateTime($instant, 'receipt'));
         self::assertSame('11/12/2026', $formatter->appDate($instant));
     }
 }
