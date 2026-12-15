@@ -33,6 +33,7 @@ use Silarhi\TimeBundle\PHPUnit\TimeConfiguration;
 use Silarhi\TimeBundle\PHPUnit\TimeZoneExtension;
 use Silarhi\TimeBundle\Tests\Fixtures\AppKernel;
 use stdClass;
+use Throwable;
 
 final class TimeZoneExtensionTest extends TestCase
 {
@@ -89,6 +90,23 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame(['filename' => 'y-MM-dd_HHmmss', 'receipt' => ['fr' => "dd/MM/y 'à' HH:mm", 'skeleton' => 'ddMMyHHmm']], $configuration->formats);
         // set_php_timezone: the run in the system zone, as the kernel sets it when it boots
         self::assertSame('Asia/Tokyo', date_default_timezone_get());
+    }
+
+    #[Group('bundle')]
+    public function testTheKernelOfTheAppLeavesTheExceptionHandlerOfTheRun(): void
+    {
+        $handler = static function (Throwable $exception): void {
+        };
+        set_exception_handler($handler);
+        try {
+            TimeZoneExtension::subscribers(ParameterCollection::fromArray([]), AppKernel::class);
+
+            $current = set_exception_handler(null);
+            restore_exception_handler();
+            self::assertSame($handler, $current);
+        } finally {
+            restore_exception_handler();
+        }
     }
 
     #[Group('bundle')]

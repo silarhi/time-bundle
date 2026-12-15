@@ -17,6 +17,11 @@
   locale, or ICU patterns by locale (`{ fr: "dd/MM/y 'à' HH:mm", en: "MM/dd/y 'at' h:mm a" }`), taken for the locale,
   else its language, else the skeleton of the format; a locale that has none throws an `InvalidFormatException`
 
+### Fixed
+
+- `TimeZoneExtension` gives the run its exception handler back after it boots the kernel of the app, which
+  FrameworkBundle 6.4 replaces
+
 ### Removed
 
 - The `locale` option and the `silarhi_time.locale` parameter: the request and `framework.default_locale` set the

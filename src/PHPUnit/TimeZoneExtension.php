@@ -115,6 +115,8 @@ final class TimeZoneExtension implements Extension
         $debug = $_ENV['APP_DEBUG'] ?? $_SERVER['APP_DEBUG'] ?? true;
 
         $kernel = new $kernelClass(is_string($environment) ? $environment : 'test', (bool) $debug);
+        // FrameworkBundle 6.4 registers its exception handler when the kernel boots: the run keeps its own
+        $exceptionHandler = self::getExceptionHandler();
         $kernel->boot();
         try {
             $container = $kernel->getContainer();
@@ -123,6 +125,23 @@ final class TimeZoneExtension implements Extension
             return $container->hasParameter('silarhi_time.app_timezone') ? TimeConfiguration::fromContainer($container) : null;
         } finally {
             $kernel->shutdown();
+            self::restoreExceptionHandler($exceptionHandler);
+        }
+    }
+
+    private static function getExceptionHandler(): ?callable
+    {
+        $handler = set_exception_handler(null);
+        restore_exception_handler();
+
+        return $handler;
+    }
+
+    /** Removes the exception handlers set since $handler was the current one */
+    private static function restoreExceptionHandler(?callable $handler): void
+    {
+        while (null !== ($current = self::getExceptionHandler()) && $current !== $handler) {
+            restore_exception_handler();
         }
     }
 
