@@ -25,6 +25,7 @@ use Override;
 
 use const PHP_BINARY;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Runner\Extension\ParameterCollection;
 use Silarhi\TimeBundle\Exception\InvalidTimeZoneException;
@@ -75,6 +76,7 @@ final class TimeZoneExtensionTest extends TestCase
         TimeZoneExtension::subscribers(ParameterCollection::fromArray(['timezone' => 'Europe/Pariss']));
     }
 
+    #[Group('bundle')]
     public function testTheConfigurationOfTheApp(): void
     {
         TimeZoneExtension::subscribers(ParameterCollection::fromArray([]), AppKernel::class);
@@ -89,6 +91,7 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame('Asia/Tokyo', date_default_timezone_get());
     }
 
+    #[Group('bundle')]
     public function testTheZoneOfTheRunWinsOverTheSystemZone(): void
     {
         TimeZoneExtension::subscribers(ParameterCollection::fromArray(['timezone' => 'Pacific/Kiritimati']), AppKernel::class);
@@ -96,6 +99,7 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame('Pacific/Kiritimati', date_default_timezone_get());
     }
 
+    #[Group('bundle')]
     public function testTheAppZoneOfTheParameterWinsOverTheConfiguration(): void
     {
         TimeZoneExtension::subscribers(ParameterCollection::fromArray(['app_timezone' => 'Europe/Paris']), AppKernel::class);
@@ -104,6 +108,7 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame('Asia/Tokyo', TimeConfiguration::get()->systemTimeZone);
     }
 
+    #[Group('bundle')]
     public function testAnAppWithoutTheBundleHasNoConfiguration(): void
     {
         $_SERVER['APP_ENV'] = 'without_bundle';
@@ -131,6 +136,7 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame('UTC', date_default_timezone_get());
     }
 
+    #[Group('bundle')]
     public function testTheSystemZoneOfTheParameterWinsOverTheConfiguration(): void
     {
         TimeZoneExtension::subscribers(ParameterCollection::fromArray(['system_timezone' => 'Europe/London']), AppKernel::class);
@@ -159,6 +165,7 @@ final class TimeZoneExtensionTest extends TestCase
         TimeConfiguration::get();
     }
 
+    #[Group('bundle')]
     public function testTheKernelOfKernelClass(): void
     {
         $_SERVER['KERNEL_CLASS'] = AppKernel::class;
@@ -167,6 +174,7 @@ final class TimeZoneExtensionTest extends TestCase
         self::assertSame('America/New_York', TimeConfiguration::get()->appTimeZone);
     }
 
+    #[Group('bundle')]
     public function testAKernelClassThatNamesNoKernelFailsLoudly(): void
     {
         $_SERVER['KERNEL_CLASS'] = stdClass::class;
@@ -192,6 +200,7 @@ final class TimeZoneExtensionTest extends TestCase
     }
 
     /** PHPUnit runs the extension in an app: it reads the configuration from the kernel of KERNEL_CLASS */
+    #[Group('bundle')]
     public function testAPhpUnitRunInAnApp(): void
     {
         $root = dirname(__DIR__, 2);

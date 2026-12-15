@@ -15,12 +15,14 @@ namespace Silarhi\TimeBundle\Tests\PHPUnit;
 
 use Locale;
 use LogicException;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Silarhi\TimeBundle\PHPUnit\TimeConfiguration;
 use Symfony\Component\DependencyInjection\Container;
 
 final class TimeConfigurationTest extends TestCase
 {
+    #[Group('bundle')]
     public function testAContainerWithoutTheBundleFailsLoudly(): void
     {
         $this->expectException(LogicException::class);
