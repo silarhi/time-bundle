@@ -60,6 +60,16 @@ $this->timeZones->forUser($recipient); // the DateTimeZone itself
 Without `user`, the zone is the one of the reader of the current request: in a command or a Messenger handler, there
 is none, and the app zone applies.
 
+`user` gives the zone, not the language: the dates are written in the locale of the email,
+`TemplatedEmail::locale()`, or of the code in `LocaleSwitcher::runWithLocale()`.
+
+```php
+$email = (new TemplatedEmail())
+    ->htmlTemplate('emails/invoice_paid.html.twig')
+    ->locale($recipient->getLocale())
+    ->context(['invoice' => $invoice, 'recipient' => $recipient]);
+```
+
 ## A resolver of your own
 
 When the zone does not come from the user entity (a site, a header the front end sends), write a

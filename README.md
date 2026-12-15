@@ -54,7 +54,9 @@
 - **twig-cs-fixer rules**: `TimeStandard` refuses the date filters of Twig, which format in PHP's zone, and a date read
   from the system clock in a template
 - **Fails loudly**: a zone PHP does not know throws, it never shows a date in another zone
-- **Light**: `ext-intl` and `psr/clock` only; Twig, Form, Serializer and Doctrine are wired when installed
+- **Multilingual**: the dates are written in the locale of the request, in its order (`11/12/2026` in French,
+  `12/11/2026` in English)
+- **Light**: `ext-intl`, `psr/clock` and `symfony/translation-contracts` only; Twig, Form, Serializer and Doctrine are wired when installed
 
 ## Requirements
 

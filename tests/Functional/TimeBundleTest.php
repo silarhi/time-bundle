@@ -24,6 +24,7 @@ use Doctrine\DBAL\Types\DateTimeUtcType;
 
 use function is_array;
 
+use Locale;
 use LogicException;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
@@ -50,6 +51,10 @@ use Symfony\Component\ErrorHandler\ErrorHandler;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\EventListener\LocaleAwareListener;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 use function sys_get_temp_dir;
@@ -144,6 +149,29 @@ final class TimeBundleTest extends TestCase
         self::assertInstanceOf(Environment::class, $twig);
 
         self::assertSame('11/12/2026 10:30:15', $twig->createTemplate("{{ d|user_format_datetime('seconds') }}")->render(['d' => new DateTimeImmutable('2026-12-11 09:30:15 UTC')]));
+    }
+
+    public function testTheTemplatesWriteInTheLocaleOfTheRequest(): void
+    {
+        $container = $this->boot(['app_timezone' => 'Europe/Paris']);
+        $twig = $container->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $listener = $container->get('locale_aware_listener');
+        self::assertInstanceOf(LocaleAwareListener::class, $listener);
+        $template = $twig->createTemplate("{{ d|user_format_date('long') }}");
+        $date = new DateTimeImmutable('2026-12-11 09:30:00 UTC');
+
+        self::assertSame('11 décembre 2026', $template->render(['d' => $date]));
+        $request = new Request();
+        $previousLocale = Locale::getDefault();
+        try {
+            $request->setLocale('en');
+            $listener->onKernelRequest(new RequestEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST));
+        } finally {
+            Locale::setDefault($previousLocale);
+        }
+
+        self::assertSame('December 11, 2026', $template->render(['d' => $date]));
     }
 
     public function testTheDefaultResolverReadsTheUser(): void

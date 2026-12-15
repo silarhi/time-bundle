@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0] - Unreleased
+
+### Changed
+
+- `DateFormatter` writes the dates in the locale of the request: a `kernel.locale_aware` service, it follows `_locale`,
+  the `LocaleSwitcher` and `TemplatedEmail::locale()`; `locale` is the one it starts with, for a command or a message
+- The default formats follow the locale: `date`, `date_time`, `time` and `long` are ICU skeletons
+  (`DateFormatter::DEFAULT_SKELETONS`, in place of `DEFAULT_PATTERNS`), the same dates in French, `12/11/2026` and
+  `December 11, 2026` in English; a pattern of `formats` is written as it is in every locale
+- Requires `symfony/translation-contracts` (`^2.5 || ^3.0`)
+
 ## [0.3.0] - 2026-12-15
 
 ### Changed
@@ -67,6 +78,7 @@
 - Opt-in UTC storage: `system_timezone`, `doctrine_utc_types` and `serializer_utc`
 - `TimeZoneShift`: the SQL of the migration of the stored dates, PostgreSQL, MySQL and MariaDB
 
+[0.4.0]: https://github.com/silarhi/time-bundle/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/silarhi/time-bundle/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/silarhi/time-bundle/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/silarhi/time-bundle/compare/v0.1.0...v0.1.1

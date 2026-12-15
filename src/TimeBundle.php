@@ -118,11 +118,11 @@ final class TimeBundle extends AbstractBundle
                     ->defaultFalse()
                 ->end()
                 ->scalarNode('locale')
-                    ->info('The locale the dates are written in')
+                    ->info('The locale the dates are written in until the request or the LocaleSwitcher sets one')
                     ->defaultValue('%kernel.default_locale%')
                 ->end()
                 ->arrayNode('formats')
-                    ->info('ICU patterns by name, added to or replacing date, date_time, time and long (DateFormatter::DEFAULT_PATTERNS)')
+                    ->info('ICU patterns by name, added to or replacing date, date_time, time and long (DateFormatter::DEFAULT_SKELETONS, which follow the locale); a pattern is written as it is in every locale')
                     ->useAttributeAsKey('name')
                     ->scalarPrototype()->end()
                 ->end()
@@ -203,8 +203,10 @@ final class TimeBundle extends AbstractBundle
         // For AppCalendar::get(), set when the kernel boots
         $services->alias(self::APP_CALENDAR, AppCalendar::class)
             ->public();
+        // The locale of the request, and of LocaleSwitcher::runWithLocale() for an email or a message
         $services->set(DateFormatter::class)
-            ->args([service(TimeZones::class), param('silarhi_time.locale'), param('silarhi_time.formats')]);
+            ->args([service(TimeZones::class), param('silarhi_time.locale'), param('silarhi_time.formats')])
+            ->tag('kernel.locale_aware');
 
         if (class_exists(AbstractExtension::class)) {
             $services->set(TimeExtension::class)

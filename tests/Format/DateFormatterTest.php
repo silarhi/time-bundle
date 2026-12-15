@@ -83,7 +83,46 @@ final class DateFormatterTest extends TestCase
         self::assertSame('1er novembre 2026', $this->formatter()->appDate(new DateTimeImmutable('2026-10-31 23:00:00 UTC'), DateFormatter::LONG));
         self::assertSame('15 novembre 2026', $this->formatter()->appDate(new DateTimeImmutable('2026-11-15 10:00:00 UTC'), DateFormatter::LONG));
         self::assertSame('1er décembre 2026', $this->formatter()->calendarDate(new DateTimeImmutable('2026-12-01'), DateFormatter::LONG));
-        self::assertSame('1 December 2026', $this->formatter('en')->calendarDate(new DateTimeImmutable('2026-12-01'), DateFormatter::LONG));
+        self::assertSame('December 1, 2026', $this->formatter('en')->calendarDate(new DateTimeImmutable('2026-12-01'), DateFormatter::LONG));
+    }
+
+    public function testTheDefaultFormatsFollowTheLocale(): void
+    {
+        $instant = new DateTimeImmutable('2026-12-11 09:30:00 UTC');
+
+        self::assertSame('12/11/2026', $this->formatter('en')->userDate($instant));
+        self::assertSame('11/12/2026', $this->formatter('en_GB')->userDate($instant));
+        self::assertSame('11.12.2026', $this->formatter('de')->userDate($instant));
+        self::assertSame('10:30', $this->formatter('de')->userTime($instant));
+        self::assertSame('11. Dezember 2026', $this->formatter('de')->userDate($instant, DateFormatter::LONG));
+        self::assertSame('11 de diciembre de 2026', $this->formatter('es')->userDate($instant, DateFormatter::LONG));
+    }
+
+    public function testTheLocaleSetForARequestServesTheNextDates(): void
+    {
+        $formatter = $this->formatter();
+        $instant = new DateTimeImmutable('2026-12-01 09:30:00 UTC');
+
+        // The formatters kept for one locale serve no other
+        self::assertSame('01/12/2026', $formatter->userDate($instant));
+        self::assertSame('1er décembre 2026', $formatter->userDate($instant, DateFormatter::LONG));
+        $formatter->setLocale('en');
+        self::assertSame('en', $formatter->getLocale());
+        self::assertSame('12/01/2026', $formatter->userDate($instant));
+        self::assertSame('December 1, 2026', $formatter->userDate($instant, DateFormatter::LONG));
+        $formatter->setLocale('fr');
+        self::assertSame('01/12/2026', $formatter->userDate($instant));
+        self::assertSame('1er décembre 2026', $formatter->userDate($instant, DateFormatter::LONG));
+    }
+
+    public function testAPatternOfTheConfigurationIsWrittenAsItIsInEveryLocale(): void
+    {
+        $formatter = new DateFormatter(new TimeZones('Europe/Paris', new UserTimeZoneResolver(null)), 'en', [DateFormatter::DATE => 'dd/MM/y', DateFormatter::LONG => 'd MMMM y']);
+        $instant = new DateTimeImmutable('2026-12-11 09:30:00 UTC');
+
+        self::assertSame('11/12/2026', $formatter->userDate($instant));
+        self::assertSame('11 December 2026', $formatter->userDate($instant, DateFormatter::LONG));
+        self::assertSame('12/11/2026 10:30', $formatter->userDateTime($instant, 'MM/dd/y HH:mm'));
     }
 
     public function testAFormatIsANameOrAPattern(): void

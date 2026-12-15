@@ -25,13 +25,14 @@ lists them all.
 A filter takes a format name or an ICU pattern:
 
 ```twig
-{{ news.publishedAt|user_format_date('long') }}           {# 1er novembre 2026 #}
+{{ news.publishedAt|user_format_date('long') }}           {# 1er novembre 2026, November 1, 2026 in English #}
 {{ call.createdAt|user_format_datetime('seconds') }}      {# a name of your configuration #}
 {{ change.at|user_format_datetime('dd/MM/y à HH:mm') }}   {# an ICU pattern #}
 ```
 
 The names are `date`, `date_time`, `time` and `long`, plus those of
-[`formats`](/reference/configuration/#formats). In French, `long` writes the first day of a month as an ordinal,
+[`formats`](/reference/configuration/#formats). The four defaults follow the locale of the request; a pattern, given to
+the filter or named in `formats`, is written as it is. In French, `long` writes the first day of a month as an ordinal,
 "1er", which ICU has no pattern for. Give a pattern a name once it repeats.
 
 ## Machine dates

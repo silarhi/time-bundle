@@ -11,10 +11,10 @@ silarhi_time:
     # The zone of the rules of the app: its days, periods, deadlines and crons. Required
     app_timezone: Europe/Paris
 
-    # The locale the dates are written in
+    # The locale the dates are written in until the request or the LocaleSwitcher sets one
     locale: '%kernel.default_locale%'
 
-    # ICU patterns by name, added to or replacing date, date_time, time and long
+    # ICU patterns by name, added to or replacing date, date_time, time and long, written as they are in every locale
     formats:
         seconds: 'dd/MM/y HH:mm:ss'
 
@@ -37,16 +37,24 @@ silarhi_time:
 
 ## formats
 
-The default formats, `DateFormatter::DEFAULT_PATTERNS`:
+The default formats are ICU skeletons, `DateFormatter::DEFAULT_SKELETONS`: ICU writes each in the order and with the
+separators of the locale.
 
-| Name        | Pattern         | Example            |
-| ----------- | --------------- | ------------------ |
-| `date`      | `dd/MM/y`       | `11/12/2026`       |
-| `date_time` | `dd/MM/y HH:mm` | `11/12/2026 10:30` |
-| `time`      | `HH:mm`         | `10:30`            |
-| `long`      | `d MMMM y`      | `11 décembre 2026` |
+| Name        | Skeleton    | `fr`               | `en`                   | `de`                |
+| ----------- | ----------- | ------------------ | ---------------------- | ------------------- |
+| `date`      | `ddMMy`     | `11/12/2026`       | `12/11/2026`           | `11.12.2026`        |
+| `date_time` | `ddMMyjjmm` | `11/12/2026 10:30` | `12/11/2026, 10:30 AM` | `11.12.2026, 10:30` |
+| `time`      | `jjmm`      | `10:30`            | `10:30 AM`             | `10:30`             |
+| `long`      | `dMMMMy`    | `11 décembre 2026` | `December 11, 2026`    | `11. Dezember 2026` |
 
-A name of `formats` replaces the default of the same name, or adds one.
+A name of `formats` replaces the default of the same name, or adds one. It is an ICU pattern, written as it is in every
+locale: `date: 'dd/MM/y'` gives `11/12/2026` to an English reader too.
+
+## locale
+
+The locale of the dates is the one of the request: `DateFormatter` is a `kernel.locale_aware` service, so it follows
+`_locale`, the `LocaleSwitcher` and `TemplatedEmail::locale()`. `locale` is the one it starts with, for a command or a
+Messenger handler.
 
 ## The switches
 

@@ -17,15 +17,19 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use IntlDateFormatter;
+use IntlDatePatternGenerator;
+use Override;
 use Silarhi\TimeBundle\Zone\TimeZones;
 use Silarhi\TimeBundle\Zone\UserTimeZoneAwareInterface;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
  * The only place that writes a date for a person, in ICU patterns: app* for what a rule of the app dates, user* for
  * when something happened (user*() for the reader of the request, user*For() for a given user), calendar* for a day
- * without time, formatted as it is. The default patterns come from the bundle's configuration.
+ * without time, formatted as it is. The default formats follow the locale, which follows the request and the
+ * LocaleSwitcher (kernel.locale_aware); the patterns of the bundle's configuration are written as they are.
  */
-final class DateFormatter
+final class DateFormatter implements LocaleAwareInterface
 {
     public const DATE = 'date';
     public const DATE_TIME = 'date_time';
@@ -33,24 +37,45 @@ final class DateFormatter
     /** "15 novembre 2026", and "1er novembre 2026" in French */
     public const LONG = 'long';
 
-    public const DEFAULT_PATTERNS = [
-        self::DATE => 'dd/MM/y',
-        self::DATE_TIME => 'dd/MM/y HH:mm',
-        self::TIME => 'HH:mm',
-        self::LONG => 'd MMMM y',
+    /**
+     * ICU skeletons, written in the order of the locale: "11/12/2026 10:30" in fr, "12/11/2026, 10:30 AM" in en,
+     * "11.12.2026, 10:30" in de
+     */
+    public const DEFAULT_SKELETONS = [
+        self::DATE => 'ddMMy',
+        self::DATE_TIME => 'ddMMyjjmm',
+        self::TIME => 'jjmm',
+        self::LONG => 'dMMMMy',
     ];
 
-    /** @var array<string, IntlDateFormatter> by zone and pattern */
+    /** @var array<string, IntlDateFormatter> by locale, zone and pattern */
     private array $formatters = [];
 
+    /** @var array<string, string> the pattern of each skeleton, by locale */
+    private array $localePatterns = [];
+
     /**
-     * @param array<string, string> $patterns the ICU pattern of each format name, added to DEFAULT_PATTERNS
+     * @param string                $locale   until the request or the LocaleSwitcher sets one
+     * @param array<string, string> $patterns the ICU pattern of each format name, added to or replacing the
+     *                                        DEFAULT_SKELETONS, written as it is in every locale
      */
     public function __construct(
         private readonly TimeZones $timeZones,
-        private readonly string $locale,
+        private string $locale,
         private readonly array $patterns = [],
     ) {
+    }
+
+    #[Override]
+    public function setLocale(string $locale): void
+    {
+        $this->locale = $locale;
+    }
+
+    #[Override]
+    public function getLocale(): string
+    {
+        return $this->locale;
     }
 
     /** $format: a format name (DATE, DATE_TIME, TIME, LONG or one of the configuration), else an ICU pattern */
@@ -122,7 +147,7 @@ final class DateFormatter
 
     private function format(DateTimeInterface $date, DateTimeZone $zone, string $format): string
     {
-        $pattern = $this->patterns[$format] ?? self::DEFAULT_PATTERNS[$format] ?? $format;
+        $pattern = $this->getPattern($format);
         // French writes the first day of a month as an ordinal, which ICU has no pattern for
         if (self::LONG === $format && str_starts_with($this->locale, 'fr') && '1' === DateTimeImmutable::createFromInterface($date)->setTimezone($zone)->format('j')) {
             return '1er ' . $this->formatPattern($date, $zone, (string) preg_replace('/^d+\s*/', '', $pattern));
@@ -131,10 +156,25 @@ final class DateFormatter
         return $this->formatPattern($date, $zone, $pattern);
     }
 
+    private function getPattern(string $format): string
+    {
+        if (isset($this->patterns[$format])) {
+            return $this->patterns[$format];
+        }
+
+        if (!isset(self::DEFAULT_SKELETONS[$format])) {
+            return $format;
+        }
+
+        $skeleton = self::DEFAULT_SKELETONS[$format];
+
+        return $this->localePatterns[$this->locale . "\0" . $skeleton] ??= (string) (new IntlDatePatternGenerator($this->locale))->getBestPattern($skeleton);
+    }
+
     private function formatPattern(DateTimeInterface $date, DateTimeZone $zone, string $pattern): string
     {
-        // An IntlDateFormatter costs twenty times its format(): one per zone and pattern, kept for the next dates
-        $formatter = $this->formatters[$zone->getName() . "\0" . $pattern] ??= new IntlDateFormatter($this->locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $zone, IntlDateFormatter::GREGORIAN, $pattern);
+        // An IntlDateFormatter costs twenty times its format(): one per locale, zone and pattern, kept for the next dates
+        $formatter = $this->formatters[$this->locale . "\0" . $zone->getName() . "\0" . $pattern] ??= new IntlDateFormatter($this->locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE, $zone, IntlDateFormatter::GREGORIAN, $pattern);
 
         return (string) $formatter->format($date);
     }
